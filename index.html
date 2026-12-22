@@ -329,6 +329,17 @@ code{background:var(--bg);padding:1px 5px;border-radius:5px;font-size:13px}
   .edmain{flex-direction:column}
   .edside{width:auto;max-height:46%}
 }
+/* 縦に持ったまま横向きの画面を出しているとき：iPhone上端の黒い部分・下端の線は、横向き画面の左右に来るので、よける向きを入れ替える */
+body.rotL .stop,body.rotR .stop{padding-top:14px}
+body.rotL .stop{padding-left:max(12px,calc(env(safe-area-inset-top,0px) + 4px))}
+body.rotL .sbottom{padding-right:max(12px,env(safe-area-inset-bottom,0px))}
+body.rotR .stop{padding-left:max(12px,env(safe-area-inset-bottom,0px))}
+body.rotR .sbottom{padding-right:max(12px,calc(env(safe-area-inset-top,0px) + 4px))}
+/* ボタンが4つ以上並ぶときは少し小さくして、必ず画面の中に収める */
+.stop.many{gap:6px;padding-top:10px!important}
+.stop.many .ic{width:46px;height:46px;font-size:21px}
+.stop.many .lbtn{gap:2px}
+.shutterrow .lbtn .ic{width:44px;height:44px;font-size:20px}
 /* 撮り忘れ防止 */
 #trkBtn .ic{position:relative}
 .trkbadge{position:absolute;top:-6px;right:-8px;min-width:24px;height:24px;border-radius:12px;background:#e53528;color:#fff;font-size:14px;line-height:24px;padding:0 6px;text-shadow:none}
@@ -385,14 +396,14 @@ code{background:var(--bg);padding:1px 5px;border-radius:5px;font-size:13px}
         <button class="lbtn" id="trkBtn" hidden><span class="ic">📍<span class="trkbadge" id="trkBadge" hidden></span></span>場所</button>
         <button class="lbtn" id="tgSketch" aria-pressed="true"><span class="ic">✏️</span>絵</button>
         <button class="lbtn" id="tgTable" aria-pressed="true"><span class="ic">▦</span>表</button>
-        <button class="lbtn" id="tgGuide" aria-pressed="false"><span class="ic">◐</span>着工前を重ねる</button>
-        <button class="lbtn" id="tgFlip" hidden><span class="ic">⟲</span>上下反転</button>
+        <button class="lbtn" id="tgGuide" aria-pressed="false"><span class="ic">◐</span>重ねる</button>
       </div>
       <div class="sbar sbottom">
         <div class="shutterrow">
           <button class="last" id="lastBtn" aria-label="撮影した写真"></button>
           <button class="shutter" id="shutter" aria-label="撮影"></button>
           <div class="count"><b id="cnt">0</b>今回の枚数</div>
+          <button class="lbtn" id="tgFlip" hidden><span class="ic">⟲</span>上下反転</button>
         </div>
       </div>
       <input type="file" id="fileCap" accept="image/*" capture="environment" hidden>
@@ -602,7 +613,7 @@ code{background:var(--bg);padding:1px 5px;border-radius:5px;font-size:13px}
   <div class="note" style="margin-top:8px">📷 <b>起動のたびに「カメラの許可」が出る場合</b>：iPhoneは「設定」→「アプリ」→「Safari」→「カメラ」を「許可」にしてください。Androidは一度「許可」すれば次からは出ません。</div>
   <div class="note" style="margin-top:8px">📲 <b>上のアドレス欄を消して全画面で使うには</b>：iPhoneはSafariの共有ボタン →「ホーム画面に追加」、Androidはメニュー（︙）→「ホーム画面に追加」または「アプリをインストール」。ホーム画面のアイコンから開くと全画面になります。</div>
   <div class="note" style="margin-top:8px">✏️ <b>撮影後に黒板の文字を直すには</b>：メニュー →「撮影した写真」→ 写真を選んで「黒板の文字を直す」。電子納品しない写真での利用を想定しています。電子納品で提出する写真の黒板を変える場合は、発注者と協議のうえ行ってください。</div>
-  <div class="note" style="margin-top:8px">🔄 <b>縦向きに持ったまま開いた場合</b>：画面が横向きの配置で表示されます。上下が逆さまなら、左の「上下反転」を押してください。</div>
+  <div class="note" style="margin-top:8px">🔄 <b>縦向きに持ったまま開いた場合</b>：画面が横向きの配置で表示されます。上下が逆さまなら、シャッターの下の「上下反転」を押してください。</div>
   <div class="note" style="margin-top:8px">📤 撮り終わったら「書き出し」で写真を保存し、写管屋にドラッグします。写真に分類が入っているので自動で振り分けられます。</div>
   <div class="sticky-go"><button class="btn pri block" data-close>はじめる</button></div>
 </div></div>
@@ -1256,6 +1267,7 @@ function applyRotation(){
   if(want===0){ b.position=''; b.left=''; b.top=''; b.width=''; b.height=''; b.transform=''; b.transformOrigin=''; }
   else { Object.assign(b,{position:'fixed',left:'0',top:'0',width:H+'px',height:W+'px',transformOrigin:'0 0',
     transform: want===90?`translateX(${W}px) rotate(90deg)`:`translateY(${H}px) rotate(-90deg)`}); }
+  document.body.classList.toggle('rotL',want===90); document.body.classList.toggle('rotR',want===-90);
   const changed=ROT!==want; ROT=want;
   if($('#tgFlip')) $('#tgFlip').hidden=ROT===0;
   return changed;
@@ -1393,6 +1405,7 @@ function renderShootInfo(){
   const canGuide=board.state==='完成'&&!!findBefore(board.values);
   $('#tgGuide').hidden=!canGuide; $('#tgGuide').classList.toggle('on',canGuide&&prefs.guide);
   drawOverlay(); trkRender();
+  $('.stop').classList.toggle('many',$$('.stop .lbtn').filter(b=>!b.hidden).length>3);
 }
 function findBefore(p){ // 同じ工種・種別・測点の着工前（最新）
   const n=s=>(s||'').replace(/\s+/g,'');
