@@ -38,12 +38,11 @@ html,body,button,a,input,select,textarea,canvas,label,.edb,.lbtn,.dditem{touch-a
 button{-webkit-user-select:none;user-select:none}
 button:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
 #app{display:flex;flex-direction:column;height:100%}
-header{display:flex;align-items:center;gap:8px;padding-block:8px;padding-top:max(8px,env(safe-area-inset-top,0px));padding-left:max(12px,env(safe-area-inset-left,0px));padding-right:max(12px,env(safe-area-inset-right,0px));background:var(--accent);color:#fff}
+header{display:flex;align-items:center;gap:8px;padding-block:4px;padding-top:max(4px,env(safe-area-inset-top,0px));padding-left:max(12px,env(safe-area-inset-left,0px));padding-right:max(12px,env(safe-area-inset-right,0px));background:var(--accent);color:#fff}
 @media (prefers-color-scheme: dark){:root:not([data-theme="light"]) header{background:#173a29}}
-header .pj{flex:1;min-width:0;background:rgba(255,255,255,.14);border:0;border-radius:10px;padding:6px 10px;text-align:left;color:#fff}
-header .pj small{display:block;font-size:11px;opacity:.8}
-header .pj b{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-size:15px}
-header .hbtn{flex:none;min-width:48px;height:48px;border-radius:12px;border:0;background:rgba(255,255,255,.18);color:#fff;font-size:22px;font-weight:700;padding:0 10px}
+header .pj{flex:1;min-width:0;padding:0 4px;color:#fff;pointer-events:none}
+header .pj b{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-size:14px;font-weight:600}
+header .hbtn{flex:none;min-width:46px;height:44px;border-radius:12px;border:0;background:rgba(255,255,255,.18);color:#fff;font-size:22px;font-weight:700;padding:0 10px}
 header .hbtn.camgo{font-size:15px;background:#fff;color:#1f6b47}
 main{flex:1;min-height:0;position:relative}
 .view{position:absolute;inset:0;overflow:auto;display:none;padding-block:12px 24px;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
@@ -340,14 +339,25 @@ body.rotR .sbottom{padding-right:max(12px,calc(env(safe-area-inset-top,0px) + 4p
 .stop.many .ic{width:46px;height:46px;font-size:21px}
 .stop.many .lbtn{gap:2px}
 .shutterrow .lbtn .ic{width:44px;height:44px;font-size:20px}
+/* 重ねる着工前の写真を選ぶ */
+.cam .tag.pick{pointer-events:auto;cursor:pointer;padding:9px 16px;border:2px solid #fff;border-radius:24px;font-size:15px;font-weight:700}
+.cam .tag.pick.ask{background:#ffb02e;color:#1a1200;border-color:#ffb02e}
+.gdgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px}
+.gdgrid button{position:relative;border:4px solid var(--line);border-radius:12px;padding:0;overflow:hidden;background:var(--bg);text-align:left}
+.gdgrid button.on{border-color:var(--accent)}
+.gdgrid img{display:block;width:100%;aspect-ratio:4/3;object-fit:cover}
+.gdgrid span{display:block;padding:6px 8px;font-size:14px;font-weight:700}
+.gdgrid i{position:absolute;top:6px;right:6px;font-style:normal;font-size:12px;font-weight:700;background:#6b756f;color:#fff;border-radius:8px;padding:2px 8px}
 /* 写真一覧：選んでまとめて削除 */
+body.picking header{padding-bottom:8px}
 .lshd{display:flex;align-items:center;gap:8px;margin-bottom:6px}.lshd h2{flex:1;margin:0}.lshd .btn{min-height:44px;padding:8px 14px}
+.shutterrow .nophoto{visibility:hidden}
 #listBody.sel .th{opacity:.6;outline:3px solid transparent;outline-offset:-3px}
 #listBody.sel .th::after{content:"";position:absolute;top:4px;left:4px;width:26px;height:26px;border-radius:50%;border:2px solid #fff;background:rgba(0,0,0,.45);color:#fff;font-weight:700;display:flex;align-items:center;justify-content:center;font-size:16px}
 #listBody.sel .th.sel{opacity:1;outline-color:#e53528}
 #listBody.sel .th.sel::after{content:"✓";background:#e53528}
 #lsBar{display:none;gap:8px;z-index:41}
-body.picking #lsBar{display:flex}body.picking #backCamBar{display:none}
+body.picking #lsBar{display:flex}body.picking #backCamBar,body.picking #hdMenu{display:none}
 #lsBar .btn{flex:1;min-height:54px;font-size:17px}#lsDel{background:#c62f24;border-color:#c62f24;color:#fff}#lsDel:disabled{opacity:.4}
 /* 撮り忘れ防止 */
 #trkBtn .ic{position:relative}
@@ -366,7 +376,7 @@ body.picking #lsBar{display:flex}body.picking #backCamBar{display:none}
 .trkrow.open{border-color:#e0681f}
 .trkrow.cur{outline:3px solid var(--accent)}
 #tkLeft{margin-bottom:8px}#tkLeft.left{background:#c62f24;border-color:#c62f24;color:#fff}#tkLeft:disabled{opacity:.6}
-#tkTabs{margin-bottom:8px}#tkSum{margin:0 0 8px}
+#tkTabs{margin-bottom:8px}#tkSum{margin:8px 0 0}#tkSum:empty{display:none}
 #mTrkWarn{align-items:center;padding:12px;z-index:60}#mTrkWarn .sheet{border-radius:18px;border-top:8px solid #ffb02e;padding-bottom:16px}
 #mTrkWarn h2{font-size:21px}#twMsg{font-size:16px;margin:0 0 10px}
 #twFoot{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}#twFoot .btn{flex:1 1 auto;min-height:54px;font-size:17px}
@@ -382,7 +392,7 @@ body.picking #lsBar{display:flex}body.picking #backCamBar{display:none}
 <div id="app">
   <header>
     <button class="hbtn" id="hdMenu" aria-label="メニュー">☰</button>
-    <button class="pj" id="pjBtn"><small>工事</small><b id="pjName">工事を設定してください</b></button>
+    <div class="pj"><b id="pjName"></b></div>
   </header>
   <main>
     <!-- 撮影（全画面） -->
@@ -618,7 +628,7 @@ body.picking #lsBar{display:flex}body.picking #backCamBar{display:none}
     <li><b>ひな形・デザインを選ぶ</b><br><span class="muted">編集画面の上の「📋 黒板編集」で横向き／縦向き、「🎨 色・大きさ」で黒板の色と大きさを選びます。マスを選ぶと右側で文字の大きさ（A－／A＋）や位置（左・中・右）、項目名の幅を変えられます。「＋項目」で項目を追加。「絵」「表」は押すたびに付ける⇔消すが切り替わり、絵や表を選ぶと「位置（左横・下・右横）」と「大きさ」を変えられます。</span></li>
     <li><b>シャッターを押す</b><br><span class="muted">黒板入りの写真がすぐ保存されるので、続けてどんどん撮れます。シャッター長押しで連写します。撮影はスマホを横向きにして行います。左上の「☰」で写真一覧や設定に移ります。</span></li>
   </ol>
-  <div class="note">💡 <b>着工前と完成の対比</b>：完成を撮るとき「着工前を重ねる」をオンにすると、同じ測点の着工前写真が半透明で表示されます。同じ角度で撮れば「対比」画面できれいに並びます。</div>
+  <div class="note">💡 <b>着工前と完成の対比</b>：完成を撮るとき「着工前を重ねる」をオンにすると、同じ測点の着工前写真が半透明で表示されます。着工前が2枚以上あるときは、画面の上の「重ねる写真を選ぶ」で選べます。同じ角度で撮れば「対比」画面できれいに並びます。</div>
   <div class="note" style="margin-top:8px">📍 <b>撮り忘れ防止</b>（設定でオン・オフ）：「場所」を押すと一覧が出て、「着工前」「完了」を押すだけで黒板が切り替わります。赤い数字は、着工前を撮って完了がまだの場所の数です。撮影済みの場所は「もう一度撮る」を押すと選べます。</div>
   <div class="note" style="margin-top:8px">📷 <b>起動のたびに「カメラの許可」が出る場合</b>：iPhoneは「設定」→「アプリ」→「Safari」→「カメラ」を「許可」にしてください。Androidは一度「許可」すれば次からは出ません。</div>
   <div class="note" style="margin-top:8px">📲 <b>上のアドレス欄を消して全画面で使うには</b>：iPhoneはSafariの共有ボタン →「ホーム画面に追加」、Androidはメニュー（︙）→「ホーム画面に追加」または「アプリをインストール」。ホーム画面のアイコンから開くと全画面になります。</div>
@@ -639,14 +649,19 @@ body.picking #lsBar{display:flex}body.picking #backCamBar{display:none}
   <div class="sticky-go"><button class="btn pri block" id="fGo">登録して撮影をはじめる</button></div>
 </div></div>
 
+<!-- 重ねる着工前の写真を選ぶ -->
+<div class="modal" id="mGuide"><div class="sheet">
+  <div class="hd"><h2 id="gdTitle"></h2><button class="x" data-close aria-label="閉じる">✕</button></div>
+  <div class="gdgrid" id="gdGrid"></div>
+</div></div>
 <!-- 撮り忘れ防止：場所の一覧・警告・まとめて登録 -->
 <div class="modal" id="mTrack"><div class="sheet">
   <div class="hd"><h2>撮影する場所</h2><button class="x" data-close aria-label="閉じる">✕</button></div>
   <button id="tkLeft"></button>
   <div class="seg" id="tkTabs"></div>
-  <p class="muted" id="tkSum"></p>
   <div id="tkList"></div>
-  <div class="btns" style="margin-top:12px"><button class="btn" id="tkAdd">＋ 場所をまとめて登録</button><button class="btn danger" id="tkReset">撮影状況を空に戻す</button></div>
+  <p class="muted" id="tkSum"></p>
+  <div class="btns" id="tkFoot" style="margin-top:12px"><button class="btn" id="tkAdd">＋ 場所をまとめて登録</button><button class="btn danger" id="tkReset">撮影状況を空に戻す</button></div>
 </div></div>
 <div class="modal" id="mTrkWarn"><div class="sheet" role="alertdialog" aria-labelledby="twTitle">
   <h2 id="twTitle"></h2><p id="twMsg"></p><div id="twBody"></div><div id="twFoot"></div>
@@ -1355,7 +1370,7 @@ async function shoot(fromBurst){
     const f=$('#flash'); f.style.transition='none'; f.style.opacity=.85; requestAnimationFrame(()=>{ f.style.transition='opacity .3s'; f.style.opacity=0; });
     navigator.vibrate?.(30);
     if(!curCrop) fitCam();
-    const p=await composePhoto(video,video.videoWidth,video.videoHeight,curCrop);
+    const p=await composePhoto(video,video.videoWidth,video.videoHeight,curCrop); if(board.state==='完成'&&prefs.guide){ const gp=guideNow().p; if(gp) p.guideId=gp.id; }
     const tm=await storePhoto(p); toast(tm||`保存しました（今回 ${sessionCount}枚目）`,tm?1800:900);
   }catch(e){ console.error(e); toast('保存できませんでした：'+e.message,3000); }
   finally{ busy=false; }
@@ -1419,16 +1434,36 @@ function renderShootInfo(){
   $('.stop').classList.toggle('many',$$('.stop .lbtn').filter(b=>!b.hidden).length>3);
 }
 function findBefore(p){ // 同じ工種・種別・測点の着工前（最新）
-  const n=s=>(s||'').replace(/\s+/g,'');
-  return photos.filter(x=>x.tpl==='before'&&n(x.koushu)===n(p.koushu)&&n(x.shubetsu)===n(p.shubetsu)&&x.sokuten===p.sokuten).sort((a,b)=>b.ts-a.ts)[0];
+  return befores(p)[0];
 }
+function befores(p){ // 同じ工種・種別・測点の着工前をすべて（新しい順）
+  const n=s=>(s||'').replace(/\s+/g,'');
+  return photos.filter(x=>x.tpl==='before'&&n(x.koushu)===n(p.koushu)&&n(x.shubetsu)===n(p.shubetsu)&&x.sokuten===p.sokuten).sort((a,b)=>b.ts-a.ts);
+}
+// 重ねる着工前：2枚以上あるときは選べる。選ぶまでは、まだ完了を撮っていない着工前のうち一番新しいもの
+let guidePick=null;
+const guideUsed=()=>new Set(photos.filter(p=>p.tpl==='after'&&p.guideId).map(p=>p.guideId));
+function guideNow(){
+  const l=befores(board.values); if(!l.length) return {l,p:null};
+  const v=board.values, key=[v.koushu,v.shubetsu,v.sokuten].join('|'), g=guidePick;
+  if(g&&g.key===key&&(g.chosen||g.n===l.length)){ const p=l.find(x=>x.id===g.id); if(p) return {l,p}; }
+  const used=guideUsed(), p=l.find(x=>!used.has(x.id))||l[0]; guidePick={key,id:p.id,n:l.length,chosen:false}; return {l,p};
+}
+function openGuide(){
+  const {l,p}=guideNow(), used=guideUsed(), g=$('#gdGrid'); if(l.length<2) return; g.innerHTML='';
+  $('#gdTitle').textContent=`${board.values.sokuten} 重ねる写真を選ぶ`;
+  l.slice().reverse().forEach((x,i)=>{ const b=document.createElement('button'); b.className=x.id===p.id?'on':''; b.innerHTML=`<img src="${objUrl(x,'thumb')}" alt=""><span>${i+1}枚目　${trkWhen(x.ts)}</span>${used.has(x.id)?'<i>完了あり</i>':''}`;
+    b.onclick=()=>{ guidePick={...guidePick,id:x.id,chosen:true}; closeModal('mGuide'); }; g.appendChild(b); });
+  openModal('mGuide');
+}
+$('#guideTag').onclick=()=>{ if($('#guideTag').classList.contains('pick')) openGuide(); };
 function updateGuide(){
   const g=$('#guide'), tag=$('#guideTag');
-  const bf = board.state==='完成'&&prefs.guide ? findBefore(board.values) : null;
-  if(bf){ g.src=objUrl(bf,'blob'); g.style.opacity=prefs.guideOp/100; g.style.display='block'; tag.style.display='block'; }
+  const gn = board.state==='完成'&&prefs.guide ? guideNow() : null, bf=gn&&gn.p;
+  if(bf){ const u=objUrl(bf,'blob'); if(g.src!==u) g.src=u; const m=gn.l.length>1; tag.className='tag'+(m?' pick'+(guidePick.chosen?'':' ask'):''); tag.textContent=m?(guidePick.chosen?'重ねる写真を変える':`重ねる写真を選ぶ（${gn.l.length}枚）`):''; g.style.opacity=prefs.guideOp/100; g.style.display='block'; tag.style.display=gn.l.length>1?'block':'none'; }
   else { g.style.display='none'; tag.style.display='none'; }
 }
-function setLastThumb(){ const p=photos.slice().sort((a,b)=>b.ts-a.ts)[0]; $('#lastBtn').style.backgroundImage=p?`url(${objUrl(p,'thumb')})`:''; }
+function setLastThumb(){ $('#lastBtn').classList.toggle('nophoto',!photos.length); $('.count').classList.toggle('nophoto',!sessionCount); const p=photos.slice().sort((a,b)=>b.ts-a.ts)[0]; $('#lastBtn').style.backgroundImage=p?`url(${objUrl(p,'thumb')})`:''; }
 function objUrl(p,k){ const key=p.id+k; if(!urlCache.has(key)) urlCache.set(key,URL.createObjectURL(p[k])); return urlCache.get(key); }
 
 $('#menuBtn').onclick=()=>openMenu();
@@ -2101,6 +2136,7 @@ function renderList(){
   const fl=$('#filters'); const kinds=['すべて',...KUBUN.filter(k=>photos.some(p=>p.kubun===k))];
   if(!kinds.includes(listFilter)) listFilter='すべて';
   fl.innerHTML=kinds.map(k=>`<button class="${k===listFilter?'on':''}">${k.replace('写真','')}${k==='すべて'?`（${photos.length}）`:`（${photos.filter(p=>p.kubun===k).length}）`}</button>`).join('');
+  fl.hidden=kinds.length<3||!!listSel;
   fl.querySelectorAll('button').forEach((b,i)=>b.onclick=()=>{ listFilter=kinds[i]; renderList(); });
   const body=$('#listBody');
   const list=photos.filter(p=>listFilter==='すべて'||p.kubun===listFilter).sort(cmpPhotos);
@@ -2170,7 +2206,7 @@ async function finishPhotoEdit(){
     const tc=document.createElement('canvas'); tc.width=320; tc.height=240; tc.getContext('2d').drawImage(c,0,0,320,240);
     const thumb=await canvasToBlob(tc,0.75);
     const snap=JSON.parse(JSON.stringify(board)); snap._proj={...PROJ_OVR};
-    const keep={id:p.id,pj:p.pj,ts:p.ts,rep:p.rep,rawImg:p.rawImg};
+    const keep={id:p.id,pj:p.pj,ts:p.ts,rep:p.rep,rawImg:p.rawImg,guideId:p.guideId};
     Object.keys(p).forEach(k=>delete p[k]);
     Object.assign(p,m,keep,{blob,thumb,board:snap,boardEdited:true,exported:false});
     await DB.put(p); trkDrop(p.id); trkPut(p); trkSave(); // 号基を直したら撮影状況も付け替える
@@ -2191,6 +2227,7 @@ function pairs(){
     const o=map.get(k), slot=p.tpl==='before'?'before':'after';
     if(!o[slot]||o[slot].ts<p.ts) o[slot]=p;
   });
+  map.forEach(o=>{ const g=o.after&&o.after.guideId&&photos.find(p=>p.id===o.after.guideId&&p.tpl==='before'&&p.sokuten===o.sokuten); if(g) o.before=g; }); // 重ねて撮った着工前と組にする
   return [...map.values()].sort((a,b)=>(a.koushu+a.sokuten).localeCompare(b.koushu+b.sokuten,'ja',{numeric:true}));
 }
 function renderCmp(){
@@ -2475,7 +2512,7 @@ function trkSetBoard(o,state){
   v.shubetsu=wordsOf('shubetsu').find(w=>trkN(w)===trkN(o.s))||o.s; v.sokuten=o.p;
   const mb=board.blocks.find(x=>x.t==='main'); if(mb) mb.text=state==='着工前'?'着工前':trkAfterWord();
   board.state=state; board.kubun='着手前及び完成写真'; if(state==='完成'){ prefs.guide=true; savePrefs(); }
-  saveBoard();
+  guidePick=null; saveBoard();
 }
 const trkCloseAll=()=>['mTrack','mTrkWarn','mTrkAdd'].forEach(closeModal);
 function trkGo(o,state,pass){
@@ -2555,7 +2592,7 @@ function trkList(){
   const wait=trkWaiting(), tabs=trkTabs(), box=$('#tkList'); box.innerHTML='';
   $('#tkTabs').innerHTML=''; $('#tkTabs').hidden=trkOnlyLeft||tabs.length<2;
   tabs.forEach(s=>{ const b=document.createElement('button'); b.textContent=s||'種別なし'; b.classList.toggle('on',s===trkTab); b.onclick=()=>{ trkTab=s; trkList(); }; $('#tkTabs').appendChild(b); });
-  const lf=$('#tkLeft'); lf.textContent=trkOnlyLeft?'← すべての場所を見る':`完了がまだ：${wait.length}か所`; lf.className='btn block '+(wait.length&&!trkOnlyLeft?'left':''); lf.disabled=!wait.length&&!trkOnlyLeft; lf.onclick=()=>{ trkOnlyLeft=!trkOnlyLeft; trkList(); };
+  const lf=$('#tkLeft'); lf.hidden=!wait.length&&!trkOnlyLeft; $('#tkFoot').hidden=trkOnlyLeft; lf.textContent=trkOnlyLeft?'← すべての場所を見る':`完了がまだ：${wait.length}か所`; lf.className='btn block '+(wait.length&&!trkOnlyLeft?'left':''); lf.disabled=!wait.length&&!trkOnlyLeft; lf.onclick=()=>{ trkOnlyLeft=!trkOnlyLeft; trkList(); };
   let rows;
   if(trkOnlyLeft) rows=wait.map(x=>x.it);
   else {
@@ -2564,16 +2601,16 @@ function trkList(){
     Object.entries(trk.items).forEach(([key,i])=>{ if(trkN(i.s)===trkN(trkTab)&&!have.has(key)) rows.push(i); });
     const dn=rows.filter(r=>trkAt(r.k,r.s,r.p).st==='done').length; $('#tkSum').textContent=rows.length?`${rows.length}か所のうち ${dn}か所が撮影済み`:'';
   }
-  if(trkOnlyLeft) $('#tkSum').textContent='着工前を撮った順に並んでいます';
+  if(trkOnlyLeft) $('#tkSum').textContent='';
   if(!rows.length) box.innerHTML=`<p class="muted">${trkOnlyLeft?'完了がまだの場所はありません。':'場所がまだ登録されていません。下の「場所をまとめて登録」から入れてください。'}</p>`;
   const here=trkHereKey(); rows.forEach(o=>box.appendChild(trkRow(o,here)));
 }
 function trkRow(o,here){
   const h=trkAt(o.k,o.s,o.p), key=trkKey(o.k,o.s,o.p), r=document.createElement('div'); r.className=`trkrow ${h.st}${key===here?' cur':''}`;
-  const sub=h.st==='done'?`✓ 撮影済み（着工前${h.b}・完了${h.a}）`:h.st==='wait'?`完了がまだ${h.need>1?` ${h.need}か所`:''}・着工前 ${trkWhen(h.lastB)}`:'まだ撮っていません';
+  const sub=h.st==='done'?`✓ 撮影済み（着工前${h.b}・完了${h.a}）`:h.st==='wait'?`完了がまだ${h.need>1?` ${h.need}か所`:''}・着工前 ${trkWhen(h.lastB)}`:'';
   r.innerHTML=`<div class="tl"><b>${esc(trkOnlyLeft?trkPlace(o.s,o.p):o.p)}</b><small>${sub}</small></div>`;
   const add=(t,c,fn)=>{ const b=document.createElement('button'); b.className='btn '+c; b.textContent=t; b.onclick=fn; r.appendChild(b); };
-  const pick=(pass)=>{ add('着工前',h.st==='none'?'pri':'',()=>trkGo(o,'着工前',pass||h.st==='wait')); add('完了',h.st==='wait'?'pri':'',()=>trkGo(o,'完成',pass)); };
+  const pick=(pass)=>{ add('着工前',h.st==='none'?'pri':'',()=>trkGo(o,'着工前',pass||h.st==='wait')); if(h.st!=='none') add('完了',h.st==='wait'?'pri':'',()=>trkGo(o,'完成',pass)); };
   if(h.st==='done') add('🔒 もう一度撮る','',()=>{ r.querySelectorAll('button').forEach(b=>b.remove()); r.classList.add('open'); r.querySelector('small').textContent=`⚠ 撮影済みの場所です。どちらを撮りますか？`; pick(true); });
   else { if(trkOnlyLeft) add('完了は不要','',async()=>{ if(!await askConfirm(`${trkPlace(o.s,o.p)} を「撮影済み」にします。写真はそのまま残ります。`,'完了は不要')) return; trk.items[key].ok=Date.now(); trkSave(); trkList(); trkRender(); }); pick(false); }
   return r;
@@ -2597,7 +2634,7 @@ $('#taGo').onclick=()=>{
 $('#tkReset').onclick=async()=>{ if(!await askConfirm('この工事の撮影状況（着工前・完了の記録）を空に戻します。写真と場所の一覧は消えません。','空に戻す')) return; trk={resetAt:Date.now(),items:{}}; trkPass=null; trkSave(); trkList(); trkRender(); toast('撮影状況を空に戻しました'); };
 $('#optTrack').onchange=e=>{ const p=projects.find(p=>p.id===curPj); if(!p) return; p.track=e.target.checked; saveProjects(); toast(p.track?'撮り忘れ防止をオンにしました':'撮り忘れ防止をオフにしました'); };
 // 一覧や警告を開いている間はカメラを止め、閉じたら再開する（電池の節約）
-['mTrack','mTrkWarn'].forEach(id=>new MutationObserver(()=>{ if(curView!=='shoot') return; if($('#'+id).classList.contains('on')) stopCam(); else if(!document.hidden&&!document.querySelector('.modal.on')){ startCam(); renderShootInfo(); } }).observe($('#'+id),{attributes:true,attributeFilter:['class']}));
+['mTrack','mTrkWarn','mGuide'].forEach(id=>new MutationObserver(()=>{ if(curView!=='shoot') return; if($('#'+id).classList.contains('on')) stopCam(); else if(!document.hidden&&!document.querySelector('.modal.on')){ startCam(); renderShootInfo(); } }).observe($('#'+id),{attributes:true,attributeFilter:['class']}));
 
 /* ===================== 画面切り替え ===================== */
 function openModal(id){ $('#'+id).classList.add('on'); }
@@ -2616,7 +2653,7 @@ function show(v,fromBack){
   $$('#menuList button').forEach(b=>b.classList.toggle('on',b.dataset.v===v));
   document.body.classList.toggle('shooting',v==='shoot');
   applyRotation();
-  if(v==='shoot'){ const hc=LS.get('hintCount',0); if(hc<5){ LS.set('hintCount',hc+1); hintUntil=Date.now()+5000; setTimeout(()=>drawOverlay(),5100); } startCam(); fitCam(); renderShootInfo(); try{ screen.orientation?.lock?.('landscape').catch(()=>{}); }catch(e){} } else stopCam();
+  if(v==='shoot'){ const hc=LS.get('hintCount',0); if(hc<2){ LS.set('hintCount',hc+1); hintUntil=Date.now()+5000; setTimeout(()=>drawOverlay(),5100); } startCam(); fitCam(); renderShootInfo(); try{ screen.orientation?.lock?.('landscape').catch(()=>{}); }catch(e){} } else stopCam();
   if(v==='shoot') trkMoved();
   if(v==='list') renderList(); if(v==='cmp') renderCmp(); if(v==='exp'){ initExpSel(); renderExp(); } if(v==='set') renderSet();
 }
@@ -2624,8 +2661,7 @@ function openMenu(){ openModal('mMenu'); }
 $$('#menuList button').forEach(b=>b.onclick=()=>{ closeModal('mMenu'); if(b.dataset.v==='help') openModal('mHelp'); else show(b.dataset.v); });
 $('#hdMenu').onclick=()=>openMenu();
 $('#backCam').onclick=()=>show('shoot');
-$('#pjBtn').onclick=()=>show('set');
-function renderHeader(){ $('#pjName').textContent=proj().name||'工事名 未入力（タップで設定）'; }
+function renderHeader(){ $('#pjName').textContent=proj().name||'工事名 未入力（メニューの「設定」で入力）'; }
 function openFirst(){ $('#fN').value=proj().name; $('#fS').value=proj().sekou||DEFAULT_SEKOU; $('#fH').value=proj().hacchu||''; openModal('mFirst'); setTimeout(()=>$('#fN').focus(),100); }
 $('#fGo').onclick=async()=>{
   const n=$('#fN').value.trim(); if(!n){ toast('工事名を入力してください'); return; }
@@ -2636,12 +2672,12 @@ $('#fGo').onclick=async()=>{
 async function switchProject(){
   loadBoard(); loadWords(); urlCache.forEach(u=>URL.revokeObjectURL(u)); urlCache.clear();
   photos = curPj ? await DB.byPj(curPj) : [];
-  trkLoad(); sessionCount=0; $('#cnt').textContent='0';
+  trkLoad(); guidePick=null; sessionCount=0; $('#cnt').textContent='0';
   renderHeader(); setLastThumb(); if(curView==='shoot') renderShootInfo();
 }
 window.addEventListener('resize',()=>{ applyRotation(); if(curView==='shoot') fitCam(); if($('#mEdit').classList.contains('on')) renderEdit(); });
 window.addEventListener('orientationchange',()=>setTimeout(()=>{ applyRotation(); if(curView==='shoot') fitCam(); },300));
-document.addEventListener('visibilitychange',()=>{ if(document.hidden) stopCam(); else if(curView==='shoot'&&!document.querySelector('#mEdit.on,#mTrack.on,#mTrkWarn.on')){ startCam(); trkReopened(); } });
+document.addEventListener('visibilitychange',()=>{ if(document.hidden) stopCam(); else if(curView==='shoot'&&!document.querySelector('#mEdit.on,#mTrack.on,#mTrkWarn.on,#mGuide.on')){ startCam(); trkReopened(); } });
 
 (async function init(){
   try{ await DB.open(); }catch(e){ toast('この端末では写真を保存できません（プライベートモード等）',4000); }
