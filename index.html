@@ -426,7 +426,6 @@ body.picking #lsBar{display:flex}body.picking #backCamBar,body.picking #hdMenu{d
         </div>
       </div>
       <input type="file" id="fileCap" accept="image/*" capture="environment" hidden>
-      <input type="file" id="fileImp" accept="image/*" multiple hidden>
     </section>
 
     <!-- 写真一覧 -->
@@ -480,8 +479,6 @@ body.picking #lsBar{display:flex}body.picking #backCamBar,body.picking #hdMenu{d
         <h3 style="margin-top:0">撮影</h3>
         <div class="toggle"><div>撮り忘れ防止<div class="muted">着工前を撮って完了がまだの場所を知らせます（この工事だけの設定）</div></div><label class="sw"><input type="checkbox" id="optTrack"><span></span></label></div>
         <div class="toggle"><div>着工前を重ねる濃さ</div><input type="range" id="optGuideOp" min="15" max="70" style="width:45%"></div>
-        <div class="toggle"><div>端末のカメラアプリで撮る<div class="muted">アプリ内カメラが使えない機種向け</div></div><button class="btn" id="useNative" style="flex:none">開く</button></div>
-        <div class="toggle"><div>撮影済みの写真を取り込む<div class="muted">いまの黒板を合成して保存します</div></div><button class="btn" id="useImport" style="flex:none">選ぶ</button></div>
       </div>
       <div class="card">
         <h3 style="margin-top:0">データ</h3>
@@ -1384,11 +1381,6 @@ $('#fileCap').addEventListener('change',async e=>{
   const f=e.target.files[0]; e.target.value=''; if(!f) return;
   const p=await fromFile(f);
   const tm=await storePhoto(p); toast(tm||`保存しました（今回 ${sessionCount}枚目）。続けて撮るにはシャッター`,1800);
-});
-$('#fileImp').addEventListener('change',async e=>{
-  const fs=[...e.target.files]; e.target.value=''; if(!fs.length) return;
-  for(const f of fs){ await storePhoto(await fromFile(f)); }
-  toast(`${fs.length}枚を取り込みました`);
 });
 $('#cfSave').onclick=async()=>{ if(pending){ await storePhoto(pending); pending=null; } closeModal('mConfirm'); toast('保存しました'); };
 $('#cfRetake').onclick=()=>{ pending=null; closeModal('mConfirm'); };
@@ -2461,8 +2453,6 @@ $('#pjAdd').onclick=async()=>{ const p={id:uid(),name:'',sekou:proj().sekou||DEF
 
 $$('#qSeg button').forEach(b=>b.onclick=()=>{ prefs.quality=b.dataset.q; savePrefs(); renderSet(); releaseCam(); }); // 次に撮影画面へ戻ったとき、新しい画質に合った解像度でカメラを起動する
 $('#optGuideOp').oninput=e=>{ prefs.guideOp=+e.target.value; savePrefs(); };
-$('#useNative').onclick=()=>$('#fileCap').click();
-$('#useImport').onclick=()=>$('#fileImp').click();
 $('#delExported').onclick=async()=>{ const ex=photos.filter(p=>p.exported); if(!ex.length){ toast('書き出し済みの写真はありません'); return; } if(!await askConfirm(`書き出し済みの写真 ${ex.length}枚 を端末から削除しますか？（書き出したZIPは残ります）`)) return; for(const p of ex) await DB.del(p.id); photos=photos.filter(p=>!p.exported); renderSet(); setLastThumb(); toast('削除しました'); };
 
 /* ===================== 撮り忘れ防止 =====================
