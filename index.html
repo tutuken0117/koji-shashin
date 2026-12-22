@@ -340,6 +340,15 @@ body.rotR .sbottom{padding-right:max(12px,calc(env(safe-area-inset-top,0px) + 4p
 .stop.many .ic{width:46px;height:46px;font-size:21px}
 .stop.many .lbtn{gap:2px}
 .shutterrow .lbtn .ic{width:44px;height:44px;font-size:20px}
+/* 写真一覧：選んでまとめて削除 */
+.lshd{display:flex;align-items:center;gap:8px;margin-bottom:6px}.lshd h2{flex:1;margin:0}.lshd .btn{min-height:44px;padding:8px 14px}
+#listBody.sel .th{opacity:.6;outline:3px solid transparent;outline-offset:-3px}
+#listBody.sel .th::after{content:"";position:absolute;top:4px;left:4px;width:26px;height:26px;border-radius:50%;border:2px solid #fff;background:rgba(0,0,0,.45);color:#fff;font-weight:700;display:flex;align-items:center;justify-content:center;font-size:16px}
+#listBody.sel .th.sel{opacity:1;outline-color:#e53528}
+#listBody.sel .th.sel::after{content:"✓";background:#e53528}
+#lsBar{display:none;gap:8px;z-index:41}
+body.picking #lsBar{display:flex}body.picking #backCamBar{display:none}
+#lsBar .btn{flex:1;min-height:54px;font-size:17px}#lsDel{background:#c62f24;border-color:#c62f24;color:#fff}#lsDel:disabled{opacity:.4}
 /* 撮り忘れ防止 */
 #trkBtn .ic{position:relative}
 .trkbadge{position:absolute;top:-6px;right:-8px;min-width:24px;height:24px;border-radius:12px;background:#e53528;color:#fff;font-size:14px;line-height:24px;padding:0 6px;text-shadow:none}
@@ -412,7 +421,7 @@ body.rotR .sbottom{padding-right:max(12px,calc(env(safe-area-inset-top,0px) + 4p
 
     <!-- 写真一覧 -->
     <section class="view" id="v-list">
-      <h2>撮影した写真</h2>
+      <div class="lshd"><h2>撮影した写真</h2><button class="btn" id="lsAll" hidden>すべて選ぶ</button><button class="btn" id="lsPick">選んで削除</button></div>
       <div class="filters" id="filters"></div>
       <div id="listBody"></div>
     </section>
@@ -471,6 +480,7 @@ body.rotR .sbottom{padding-right:max(12px,calc(env(safe-area-inset-top,0px) + 4p
       </div>
     </section>
   </main>
+  <div class="camfootbar fixed" id="lsBar"><button class="btn" id="lsCancel">やめる</button><button class="btn" id="lsDel">削除</button></div>
   <div class="camfootbar fixed" id="backCamBar"><button class="camfoot" id="backCam">📷 撮影</button></div>
   <!-- メニュー -->
   <div class="modal top" id="mMenu"><div class="sheet menusheet">
@@ -613,6 +623,7 @@ body.rotR .sbottom{padding-right:max(12px,calc(env(safe-area-inset-top,0px) + 4p
   <div class="note" style="margin-top:8px">📷 <b>起動のたびに「カメラの許可」が出る場合</b>：iPhoneは「設定」→「アプリ」→「Safari」→「カメラ」を「許可」にしてください。Androidは一度「許可」すれば次からは出ません。</div>
   <div class="note" style="margin-top:8px">📲 <b>上のアドレス欄を消して全画面で使うには</b>：iPhoneはSafariの共有ボタン →「ホーム画面に追加」、Androidはメニュー（︙）→「ホーム画面に追加」または「アプリをインストール」。ホーム画面のアイコンから開くと全画面になります。</div>
   <div class="note" style="margin-top:8px">✏️ <b>撮影後に黒板の文字を直すには</b>：メニュー →「撮影した写真」→ 写真を選んで「黒板の文字を直す」。電子納品しない写真での利用を想定しています。電子納品で提出する写真の黒板を変える場合は、発注者と協議のうえ行ってください。</div>
+  <div class="note" style="margin-top:8px">🗑 <b>写真をまとめて消すには</b>：メニュー →「撮影した写真」→「選んで削除」を押し、消す写真を選んで下の赤いボタンを押します。</div>
   <div class="note" style="margin-top:8px">🔄 <b>縦向きに持ったまま開いた場合</b>：画面が横向きの配置で表示されます。上下が逆さまなら、シャッターの下の「上下反転」を押してください。</div>
   <div class="note" style="margin-top:8px">📤 撮り終わったら「書き出し」で写真を保存し、写管屋にドラッグします。写真に分類が入っているので自動で振り分けられます。</div>
   <div class="sticky-go"><button class="btn pri block" data-close>はじめる</button></div>
@@ -2083,7 +2094,7 @@ function fillDatalists(){
 }
 
 /* ===================== 写真一覧 ===================== */
-let listFilter='すべて';
+let listFilter='すべて', listSel=null; // listSel：選んで削除するときに選んだ写真（選んでいないときは null）
 function sortKey(p){ return [KUBUN.indexOf(p.kubun), p.koushu, p.shubetsu, p.saibetsu, p.ts]; }
 function cmpPhotos(a,b){ const A=sortKey(a),B=sortKey(b); for(let i=0;i<A.length;i++){ if(A[i]<B[i]) return -1; if(A[i]>B[i]) return 1; } return 0; }
 function renderList(){
@@ -2093,6 +2104,7 @@ function renderList(){
   fl.querySelectorAll('button').forEach((b,i)=>b.onclick=()=>{ listFilter=kinds[i]; renderList(); });
   const body=$('#listBody');
   const list=photos.filter(p=>listFilter==='すべて'||p.kubun===listFilter).sort(cmpPhotos);
+  listBar(list);
   if(!list.length){ body.innerHTML=`<div class="empty"><div class="big">📷</div>まだ写真がありません。<br>「撮影」から撮ってみましょう。</div>`; return; }
   const groups=new Map();
   list.forEach(p=>{ const k=`${p.kubun}｜${p.koushu||'工種なし'}${p.shubetsu?' ／ '+p.shubetsu:''}${p.saibetsu?' ／ '+p.saibetsu:''}`; if(!groups.has(k)) groups.set(k,[]); groups.get(k).push(p); });
@@ -2101,10 +2113,28 @@ function renderList(){
     const [kb,rest]=k.split('｜');
     body.insertAdjacentHTML('beforeend',`<div class="grp">${esc(rest)} <small>${esc(kb)}・${arr.length}枚</small></div>`);
     const g=document.createElement('div'); g.className='grid';
-    arr.forEach(p=>{ const b=document.createElement('button'); b.className='th'; b.innerHTML=`<img loading="lazy" src="${objUrl(p,'thumb')}" alt=""><span>${esc(p.sokuten||'')} ${esc(p.state||'')}</span>${p.rep?'<i>代表</i>':''}`; b.onclick=()=>openDetail(p); g.appendChild(b); });
+    arr.forEach(p=>{ const b=document.createElement('button'); b.className='th'; b.innerHTML=`<img loading="lazy" src="${objUrl(p,'thumb')}" alt=""><span>${esc(p.sokuten||'')} ${esc(p.state||'')}</span>${p.rep?'<i>代表</i>':''}`; if(listSel) b.classList.toggle('sel',listSel.has(p.id));
+      b.onclick=()=>{ if(!listSel){ openDetail(p); return; } listSel.has(p.id)?listSel.delete(p.id):listSel.add(p.id); b.classList.toggle('sel',listSel.has(p.id)); listBar(list); }; g.appendChild(b); });
     body.appendChild(g);
   });
 }
+function listBar(list){ // 選んで削除のボタンの表示
+  const on=!!listSel; if(on) [...listSel].forEach(id=>{ if(!list.some(p=>p.id===id)) listSel.delete(id); }); // 見えていない写真は選ばない
+  document.body.classList.toggle('picking',on); $('#listBody').classList.toggle('sel',on);
+  $('#lsPick').hidden=on||!list.length; $('#lsAll').hidden=!on;
+  if(!on) return;
+  const all=list.length&&listSel.size===list.length; $('#lsAll').textContent=all?'選択をはずす':'すべて選ぶ';
+  $('#lsAll').onclick=()=>{ listSel=new Set(all?[]:list.map(p=>p.id)); renderList(); };
+  $('#lsDel').disabled=!listSel.size; $('#lsDel').textContent=listSel.size?`🗑 ${listSel.size}枚を削除`:'写真を選んでください';
+}
+$('#lsPick').onclick=()=>{ listSel=new Set(); renderList(); };
+$('#lsCancel').onclick=()=>{ listSel=null; renderList(); };
+$('#lsDel').onclick=async()=>{
+  const del=photos.filter(p=>listSel&&listSel.has(p.id)); if(!del.length) return; const nx=del.filter(p=>!p.exported).length;
+  if(!await askConfirm(`選んだ写真 ${del.length}枚 を削除しますか？（元に戻せません）${nx?` このうち ${nx}枚 は、まだ書き出していません。`:''}`,`${del.length}枚を削除する`)) return;
+  let n=0; try{ for(const p of del){ await DB.del(p.id); photos=photos.filter(x=>x.id!==p.id); trkDrop(p.id); ['blob','thumb'].forEach(k=>{ const u=urlCache.get(p.id+k); if(u){ URL.revokeObjectURL(u); urlCache.delete(p.id+k); } }); n++; } }catch(e){ console.error(e); }
+  trkSave(); listSel=null; renderList(); setLastThumb(); toast(n===del.length?`${n}枚を削除しました`:`${n}枚を削除しました（${del.length-n}枚は削除できませんでした）`,2200);
+};
 let curDetail=null;
 function openDetail(p){
   curDetail=p; $('#dtImg').src=objUrl(p,'blob');
@@ -2581,7 +2611,7 @@ let curView='shoot';
 window.addEventListener('popstate',()=>{ const m=document.querySelector('.modal.on'); if(m&&m.id!=='mEdit'){ m.classList.remove('on'); window.history.pushState({kp:1},''); return; } if($('#mEdit').classList.contains('on')){ closeEditMode(); return; } if(curView!=='shoot') show('shoot',true); });
 function show(v,fromBack){
   if(v!=='shoot'&&curView==='shoot'&&!fromBack) window.history.pushState({kp:1},'');
-  curView=v;
+  curView=v; if(listSel){ listSel=null; document.body.classList.remove('picking'); }
   $$('.view').forEach(s=>s.classList.toggle('on',s.id==='v-'+v));
   $$('#menuList button').forEach(b=>b.classList.toggle('on',b.dataset.v===v));
   document.body.classList.toggle('shooting',v==='shoot');
