@@ -80,7 +80,15 @@ body.shooting header{display:none}
 .sbar{top:0;bottom:0;justify-content:center;padding-block:8px}
 .stop{left:0;right:auto;width:auto;align-items:center;justify-content:flex-start;gap:18px;padding-top:max(14px,env(safe-area-inset-top,0px));padding-left:max(12px,env(safe-area-inset-left,0px));padding-right:8px}
 .sbottom{right:0;left:auto;width:auto;align-items:center;padding-right:max(12px,env(safe-area-inset-right,0px));padding-left:8px}
-.shutterrow{flex-direction:column;gap:12px;padding:0}
+.shutterrow{flex-direction:column;gap:12px;padding:0;position:relative}
+/* ズーム：2本指で拡大・縮小、倍率ボタンはシャッターの左 */
+#v-shoot{touch-action:none}
+.zooms{position:absolute;right:calc(100% + 6px);top:50%;transform:translateY(-50%);display:flex;flex-direction:column;gap:6px;padding:4px;border-radius:26px;background:rgba(0,0,0,.35)}
+.zooms[hidden]{display:none}
+.zooms button{width:42px;height:42px;border:0;border-radius:50%;padding:0;background:rgba(10,14,12,.72);color:#fff;font-size:14px;font-weight:700}
+.zooms button.on{background:rgba(10,14,12,.9);color:#ffd23f;font-size:15px;box-shadow:0 0 0 2px #ffd23f inset}
+.zoomval{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);background:rgba(0,0,0,.6);color:#ffd23f;font-size:26px;font-weight:700;padding:6px 18px;border-radius:26px;pointer-events:none;opacity:0;transition:opacity .25s}
+.zoomval.on{opacity:1}
 .rotate{display:none;position:absolute;top:12px;left:50%;transform:translateX(-50%);z-index:10;background:rgba(0,0,0,.72);color:#fff;padding:8px 16px;border-radius:22px;font-size:15px;font-weight:700;pointer-events:none;white-space:nowrap}
 .rotate .ph{font-size:64px;animation:rot 2s ease-in-out infinite}
 .rotate b{font-size:20px}
@@ -295,6 +303,10 @@ code{background:var(--bg);padding:1px 5px;border-radius:5px;font-size:13px}
 .edg.acts{flex-wrap:wrap}
 .edg.acts .edb{flex:1 0 54px}
 .edg.acts .edb[hidden]{display:none}
+.edg.acts #edPick,.edg.acts #edType{flex-basis:66px}.edg.acts #edClr{flex-basis:78px}.edlast #edDel{flex:2.2}
+/* 戻る・進む（黒板の上） */
+.edhist{display:flex;gap:6px;flex:none;margin:0 auto}
+.edhist .edb{min-height:38px;padding:4px 12px;background:#3a4741}
 .edselname{flex-basis:100%;font-size:12px;color:#ffb02e;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .edkey{flex-basis:100%;display:flex;align-items:center;gap:6px;font-size:11px;color:#cfd8d3}
 .edkey[hidden]{display:none}
@@ -320,13 +332,21 @@ code{background:var(--bg);padding:1px 5px;border-radius:5px;font-size:13px}
   #mEdit .camfootbar{padding-top:4px;padding-bottom:calc(4px + env(safe-area-inset-bottom,0px))}
   #mEdit .camfoot{min-height:42px;font-size:17px}
   .edmain{padding-top:4px;padding-bottom:4px}
+  .edtitle{flex:0 1 auto}
+}
+@media (orientation:landscape) and (max-height:600px) and (max-width:760px){
+  .edtitle,.edstate{display:none}
+  .edhist .edb,.edtop .edb{padding:4px 7px;font-size:13px}
+  .edkb select{max-width:150px}
 }
 @media (orientation:portrait){
   .edtop{flex-wrap:wrap}
   .edtitle{order:9;flex-basis:100%;padding:2px 4px 0}
   .edkb{order:10;flex-basis:100%}
+  .edhist{order:11;flex-basis:100%;justify-content:center;padding-top:2px}
+  .edhist .edb{min-height:42px;min-width:110px}
   .edmain{flex-direction:column}
-  .edside{width:auto;max-height:46%}
+  .edside{width:auto;max-height:50%}
 }
 /* 縦に持ったまま横向きの画面を出しているとき：iPhone上端の黒い部分・下端の線は、横向き画面の左右に来るので、よける向きを入れ替える */
 body.rotL .stop,body.rotR .stop{padding-top:14px}
@@ -407,6 +427,7 @@ body.picking #lsBar{display:flex}body.picking #backCamBar,body.picking #hdMenu{d
         <div class="tag" id="guideTag">着工前の写真を重ねています（同じ位置に合わせて撮影）</div>
         <div class="trktag" id="trkTag" hidden></div>
         <div class="hint" id="dragHint">黒板をタップで編集・ドラッグで移動</div>
+        <div class="zoomval" id="zoomVal"></div>
         <div class="flash" id="flash"></div>
       </div>
       <div class="rotate" id="rotateMsg">📱↻ 横向きにすると撮影できます</div>
@@ -419,6 +440,7 @@ body.picking #lsBar{display:flex}body.picking #backCamBar,body.picking #hdMenu{d
       </div>
       <div class="sbar sbottom">
         <div class="shutterrow">
+          <div class="zooms" id="zooms" hidden></div>
           <button class="last" id="lastBtn" aria-label="撮影した写真"></button>
           <button class="shutter" id="shutter" aria-label="撮影"></button>
           <div class="count"><b id="cnt">0</b>今回の枚数</div>
@@ -507,6 +529,7 @@ body.picking #lsBar{display:flex}body.picking #backCamBar,body.picking #hdMenu{d
 <div class="modal full" id="mEdit"><div class="edpane">
   <div class="edtop">
     <div class="edtitle"><b id="edName"></b><span>タップで選ぶ・2回タップで文字を打つ・▽で候補</span></div>
+    <div class="edhist"><button class="edb" id="edUndo">↶ 戻る</button><button class="edb" id="edRedo">進む ↷</button></div>
     <div class="edkb"><label for="edKubun">区分</label><select id="edKubun"></select><span class="edstate" id="edState"></span></div>
     <button class="edb tpl" id="edTpl">📋 黒板編集</button>
     <button class="edb" id="edDesign">🎨 色・大きさ</button>
@@ -534,7 +557,7 @@ body.picking #lsBar{display:flex}body.picking #backCamBar,body.picking #hdMenu{d
         <div class="edg full acts">
           <button class="edb hi" id="edPick">▽候補</button>
           <button class="edb" id="edType">⌨入力</button>
-          <button class="edb" id="edClr">🧹消す</button>
+          <button class="edb" id="edClr">文字クリア</button>
           <button class="edb" id="edDraw">✏️描く</button>
           <button class="edb tg" id="edDate">日付</button>
           <button class="edb tg" id="edTachi">立会者</button>
@@ -542,9 +565,11 @@ body.picking #lsBar{display:flex}body.picking #backCamBar,body.picking #hdMenu{d
           <button class="edb" id="edRowDel">行－</button>
           <button class="edb tg" id="edDiff">差</button>
           <button class="edb" id="edHide">隠す</button>
+        </div>
+        <div class="edg full edlast">
           <button class="edb" id="edUp" aria-label="上へ">▲</button>
           <button class="edb" id="edDown" aria-label="下へ">▼</button>
-          <button class="edb danger" id="edDel" aria-label="削除">🗑</button>
+          <button class="edb danger" id="edDel">🗑 欄ごと削除</button>
         </div>
       </div>
     </div>
@@ -623,7 +648,7 @@ body.picking #lsBar{display:flex}body.picking #backCamBar,body.picking #hdMenu{d
   <ol class="steps">
     <li><b>黒板をタップして書く</b><br><span class="muted">撮影画面の黒板をタップすると黒板が大きく表示されます。黄色い▽を押すと候補のリストが出るので、選ぶだけで入力できます。文字を打つときはマスを2回タップします。撮影箇所の候補は「種別」ごとに分かれています（鉄塔敷地なら鉄塔番号、巡視路なら径間）。</span></li>
     <li><b>ひな形・デザインを選ぶ</b><br><span class="muted">編集画面の上の「📋 黒板編集」で横向き／縦向き、「🎨 色・大きさ」で黒板の色と大きさを選びます。マスを選ぶと右側で文字の大きさ（A－／A＋）や位置（左・中・右）、項目名の幅を変えられます。「＋項目」で項目を追加。「絵」「表」は押すたびに付ける⇔消すが切り替わり、絵や表を選ぶと「位置（左横・下・右横）」と「大きさ」を変えられます。</span></li>
-    <li><b>シャッターを押す</b><br><span class="muted">黒板入りの写真がすぐ保存されるので、続けてどんどん撮れます。シャッター長押しで連写します。撮影はスマホを横向きにして行います。左上の「☰」で写真一覧や設定に移ります。</span></li>
+    <li><b>シャッターを押す</b><br><span class="muted">黒板入りの写真がすぐ保存されるので、続けてどんどん撮れます。シャッター長押しで連写します。撮影はスマホを横向きにして行います。2本指で広げると拡大、せばめると縮小します（右の倍率ボタンでも変えられます）。左上の「☰」で写真一覧や設定に移ります。</span></li>
   </ol>
   <div class="note">💡 <b>着工前と完成の対比</b>：完成を撮るとき「着工前を重ねる」をオンにすると、同じ測点の着工前写真が半透明で表示されます。着工前が2枚以上あるときは、画面の上の「重ねる写真を選ぶ」で選べます。同じ角度で撮れば「対比」画面できれいに並びます。</div>
   <div class="note" style="margin-top:8px">📍 <b>撮り忘れ防止</b>（設定でオン・オフ）：「場所」を押すと一覧が出て、「着工前」「完了」を押すだけで黒板が切り替わります。赤い数字は、着工前を撮って完了がまだの場所の数です。撮影済みの場所は「もう一度撮る」を押すと選べます。</div>
@@ -1175,6 +1200,15 @@ function drawBoard(ctx,b,W,H,d){
 /* ===================== カメラ ===================== */
 const video=$('#video'), overlay=$('#overlay'), cam=$('#cam');
 let stream=null, camReady=false, camFailed=false;
+// レンズを指定してカメラを開く（main：ふつうのレンズ／wide：超広角 0.5倍）
+async function openLens(lens){
+  // カメラの解像度は保存する写真の大きさに合わせる（100万画素なら1280×960。大きすぎると電池を使う）
+  const cw=Math.max(1280,outSize().W), which=lens==='wide'?{deviceId:{exact:zm.wideId}}:{facingMode:{ideal:'environment'}};
+  stream=await navigator.mediaDevices.getUserMedia({audio:false,video:{...which,width:{ideal:cw},height:{ideal:Math.round(cw*3/4)},frameRate:{ideal:24,max:30}}});
+  video.srcObject=stream; await video.play().catch(()=>{});
+  await new Promise(r=>{ if(video.videoWidth) r(); else video.onloadedmetadata=()=>r(); });
+  await zoomInit(lens);
+}
 async function startCam(){
   const msg=$('#camMsg');
   clearTimeout(deepTimer);
@@ -1185,7 +1219,7 @@ async function startCam(){
       stream.getTracks().forEach(t=>t.enabled=true);
       if(video.srcObject!==stream) video.srcObject=stream;
       await video.play().catch(()=>{});
-      camReady=true; camFailed=false; msg.style.display='none'; fitCam(); kickIdle();
+      camReady=true; camFailed=false; msg.style.display='none'; setZoom(zm.v); kickIdle();
       return;
     }
     stream=null; // 本当に切れていたときだけ起動し直す
@@ -1193,14 +1227,10 @@ async function startCam(){
   msg.style.display='flex'; msg.innerHTML='<div>カメラを準備しています…</div>';
   try{
     if(!navigator.mediaDevices?.getUserMedia) throw new Error('nosupport');
-    // カメラの解像度は保存する写真の大きさに合わせる（100万画素なら1280×960。大きすぎると電池を使う）
-    const cw=Math.max(1280,outSize().W);
-    stream=await navigator.mediaDevices.getUserMedia({audio:false,video:{facingMode:{ideal:'environment'},width:{ideal:cw},height:{ideal:Math.round(cw*3/4)},frameRate:{ideal:24,max:30}}});
-    video.srcObject=stream; await video.play().catch(()=>{});
-    await new Promise(r=>{ if(video.videoWidth) r(); else video.onloadedmetadata=()=>r(); });
+    await openLens('main');
     camReady=true; camFailed=false; msg.style.display='none'; fitCam(); kickIdle();
   }catch(e){
-    stream=null; camReady=false; camFailed=true;
+    stream=null; camReady=false; camFailed=true; renderZoom();
     msg.innerHTML=`<div style="font-size:16px;color:#fff"><b>シャッターを押すと<br>スマホのカメラが起動します</b></div>
       <div><small>撮った写真に、この黒板が自動で合成されます</small></div>`;
     msg.style.pointerEvents='none';
@@ -1211,7 +1241,7 @@ async function startCam(){
 let deepTimer=null;
 function stopCam(){
   if(stream){ stream.getTracks().forEach(t=>t.enabled=false); video.pause(); }
-  camReady=false; clearTimeout(idleTimer);
+  camReady=false; clearTimeout(idleTimer); renderZoom();
   clearTimeout(deepTimer); deepTimer=setTimeout(releaseCam,180000);
 }
 function releaseCam(){ clearTimeout(deepTimer); if(camReady) return; if(stream){ stream.getTracks().forEach(t=>t.stop()); stream=null; } video.srcObject=null; }
@@ -1234,15 +1264,87 @@ function fitCam(){
     const rot = ROT && vh0>vw0 ? ROT : 0;          // 画面を回して表示しているときは、映像を逆に回して向きを合わせる
     const vw= rot?vh0:vw0, vh= rot?vw0:vh0;
     let cw=vw, ch=vw/ar; if(ch>vh){ ch=vh; cw=vh*ar; }
+    cw/=zm.dig; ch/=zm.dig;                         // カメラ側のズームで足りない分は、切り出す範囲を狭めて拡大する
     const cx=(vw-cw)/2, cy=(vh-ch)/2, s=fw/cw;
     if(!rot) Object.assign(video.style,{objectFit:'fill',transform:'',left:(fx-cx*s)+'px',top:(fy-cy*s)+'px',width:(vw*s)+'px',height:(vh*s)+'px'});
     else { const mx=fx-cx*s+vw*s/2, my=fy-cy*s+vh*s/2;
       Object.assign(video.style,{objectFit:'fill',transform:'rotate('+(-rot)+'deg)',left:(mx-vw0*s/2)+'px',top:(my-vh0*s/2)+'px',width:(vw0*s)+'px',height:(vh0*s)+'px'}); }
     curCrop={sx:cx,sy:cy,sw:cw,sh:ch,rot};
   }
+  renderZoom();
   drawOverlay();
 }
 video.addEventListener('resize',()=>fitCam());
+/* ===================== ズーム =====================
+   v：画面に出す倍率（ふつうのレンズの全体が1倍）。まずカメラ自体のズーム（画質が落ちにくい）を使い、
+   使えない端末や足りない分だけ、映像の切り出し（dig）で拡大する。0.5倍は超広角レンズに切り替える */
+const zm={v:1,dig:1,lens:'main',track:null,hw:null,z0:1,wideId:'',busy:false,applying:false,want:null};
+async function zoomInit(lens){
+  const t=stream.getVideoTracks()[0]; zm.track=t; zm.lens=lens; zm.want=null; zm.applying=false;
+  let c=null, now=1; try{ c=t.getCapabilities?.().zoom||null; now=t.getSettings?.().zoom||1; }catch(e){}
+  zm.hw=c&&c.max>c.min?{min:c.min,max:c.max}:null;
+  zm.z0=zm.hw&&!(zm.hw.min<=1&&zm.hw.max>=1)?zm.hw.min:1;
+  zm.v=lens==='wide'?0.5:1; zm.dig=1;
+  if(zm.hw&&now!==zm.z0) zoomHw(zm.z0); // 前に使ったときの倍率が残っていたら1倍に戻す
+  if(!zm.wideId) try{ // 超広角レンズがあるか（名前は許可のあとでないと読めない）
+    const d=(await navigator.mediaDevices.enumerateDevices()).find(d=>d.kind==='videoinput'&&/超広角|ultra\s*-?wide/i.test(d.label)&&!/前面|front/i.test(d.label)); if(d) zm.wideId=d.deviceId;
+  }catch(e){}
+}
+const zoomMin=()=>zm.lens==='wide'?0.5:zm.hw&&zm.hw.min<zm.z0?Math.max(0.5,zm.hw.min/zm.z0):1;
+const zoomMax=()=>zm.hw?Math.max(4,Math.min(10,zm.hw.max/zm.z0)):4;
+function setZoom(v){
+  zm.v=clamp(v,zoomMin(),zoomMax());
+  const rel=zm.v/(zm.lens==='wide'?0.5:1);
+  let real=1; if(zm.hw){ const z=clamp(rel*zm.z0,zm.hw.min,zm.hw.max); real=z/zm.z0; zoomHw(z); }
+  zm.dig=Math.max(1,rel/real); fitCam();
+}
+// カメラ自体のズーム：前の指示が終わってから、いちばん新しい倍率だけを送る
+async function zoomHw(z){
+  zm.want=z; if(zm.applying) return; zm.applying=true; const t=zm.track;
+  try{ while(zm.want!=null&&t===zm.track){ const w=zm.want; zm.want=null; await t.applyConstraints({advanced:[{zoom:w}]}); } }
+  catch(e){ if(t===zm.track){ zm.hw=null; zm.want=null; zm.applying=false; setZoom(zm.v); } } // 使えなければ切り出しで拡大する
+  if(t===zm.track) zm.applying=false;
+}
+async function setLens(lens,v){
+  if(zm.busy||!camReady) return; if(zm.lens===lens){ setZoom(v); return; }
+  zm.busy=true; camReady=false;
+  try{ stream.getTracks().forEach(t=>t.stop()); await openLens(lens); camReady=true; setZoom(v); }
+  catch(e){ // 切り替えられなければ、ふつうのレンズに戻す
+    try{ zm.wideId=''; if(stream) stream.getTracks().forEach(t=>t.stop()); await openLens('main'); camReady=true; setZoom(1); toast('このスマホでは0.5倍を使えません',2000); }
+    catch(e2){ stream=null; camFailed=true; renderZoom(); toast('カメラを切り替えられませんでした。画面を開き直してください',3000); }
+  }
+  zm.busy=false;
+  if(curView!=='shoot'||document.hidden||document.querySelector('#mEdit.on')) stopCam();
+}
+const zoomTo=v=>{ if(v<1&&zoomMin()>v) return setLens('wide',v); if(v>=1&&zm.lens==='wide') return setLens('main',v); setZoom(v); };
+const zoomText=v=>String(Math.round(v*10)/10);
+function renderZoom(){
+  const box=$('#zooms'); if(!box) return; box.hidden=!camReady; if(!camReady) return;
+  const wide=zm.wideId||zoomMin()<1, list=[...(wide?[0.5]:[]),1,2,...(zoomMax()>=3?[3]:[])], cur=[...list].reverse().find(x=>zm.v>=x-0.001)||list[0];
+  const key=list.join()+'|'+zoomText(zm.v); if(box.dataset.k===key) return; box.dataset.k=key; box.innerHTML='';
+  list.slice().reverse().forEach(x=>{ const b=document.createElement('button'); b.className=x===cur?'on':''; b.textContent=x===cur?zoomText(zm.v)+'×':String(x); b.setAttribute('aria-label',x+'倍'); b.onclick=()=>zoomTo(x); box.appendChild(b); });
+}
+let bdDrag=null; // 黒板をつかんでいる指（2本指でズームを始めたら離す）
+(function(){
+  const vs=$('#v-shoot'), pts=new Map(); let pin=null, raf=0, hideT=0;
+  const dist=()=>{ const [a,b]=[...pts.values()]; return Math.max(20,Math.hypot(a.x-b.x,a.y-b.y)); };
+  vs.addEventListener('pointerdown',e=>{
+    if(e.isPrimary) pts.clear();
+    if(e.target.closest('.sbar button')) return;
+    pts.set(e.pointerId,{x:e.clientX,y:e.clientY});
+    if(pts.size===2&&camReady&&!zm.busy){ if(bdDrag&&bdDrag.moved) saveBoard(); bdDrag=null; pin={d:dist(),v:zm.v,raw:zm.v}; e.stopPropagation(); }
+  },true);
+  vs.addEventListener('pointermove',e=>{
+    const p=pts.get(e.pointerId); if(!p) return; p.x=e.clientX; p.y=e.clientY; if(!pin||pts.size<2) return;
+    pin.raw=pin.v*dist()/pin.d; if(raf) return;
+    raf=requestAnimationFrame(()=>{ raf=0; if(!pin||!camReady) return; setZoom(pin.raw); const z=$('#zoomVal'); z.textContent=zoomText(zm.v)+'×'; z.classList.add('on'); clearTimeout(hideT); hideT=setTimeout(()=>z.classList.remove('on'),700); });
+  },true);
+  const up=e=>{ if(!pts.delete(e.pointerId)||!pin||pts.size>=2) return; const r=pin.raw; pin=null; if(!camReady) return; setZoom(r);
+    if(zm.lens==='main'&&zm.wideId&&zoomMin()>=1&&r<0.8) setLens('wide',0.5);   // 1倍からさらに縮めたら超広角へ
+    else if(zm.lens==='wide'&&r>=1) setLens('main',r); };                       // 超広角で1倍以上に広げたらふつうのレンズへ
+  ['pointerup','pointercancel'].forEach(n=>vs.addEventListener(n,up,true));
+  vs.addEventListener('gesturestart',e=>e.preventDefault());
+})();
 let lastG=null, hintUntil=0;
 function drawOverlay(){
   const r={width:cam.clientWidth,height:cam.clientHeight}; if(!r.width) return;
@@ -1255,26 +1357,25 @@ function drawOverlay(){
 }
 // 黒板：指で動かす（ドラッグ）／タップで編集（絵の部分をタップすると絵の画面）
 (function(){
-  let drag=null;
   overlay.addEventListener('pointerdown',e=>{
-    if(!lastG) return; const k=overlay.width/overlay.clientWidth; const [lx,ly]=localXY(e,overlay);
+    if(!lastG||!e.isPrimary) return; const k=overlay.width/overlay.clientWidth; const [lx,ly]=localXY(e,overlay);
     const px=lx*k, py=ly*k;
-    if(px>=lastG.x&&px<=lastG.x+lastG.w&&py>=lastG.y&&py<=lastG.y+lastG.h){ drag={dx:px-lastG.x,dy:py-lastG.y,k,sx:e.clientX,sy:e.clientY,moved:false,py}; overlay.setPointerCapture(e.pointerId); }
+    if(px>=lastG.x&&px<=lastG.x+lastG.w&&py>=lastG.y&&py<=lastG.y+lastG.h){ bdDrag={dx:px-lastG.x,dy:py-lastG.y,k,sx:e.clientX,sy:e.clientY,moved:false,py}; overlay.setPointerCapture(e.pointerId); }
   });
   overlay.addEventListener('pointermove',e=>{
-    if(!drag) return;
-    if(!drag.moved&&Math.hypot(e.clientX-drag.sx,e.clientY-drag.sy)<10) return;
-    drag.moved=true; $('#dragHint').style.display='none';
-    const [lx,ly]=localXY(e,overlay), px=lx*drag.k, py=ly*drag.k;
-    board.x=clamp((px-drag.dx)/overlay.width,0,1); board.y=clamp((py-drag.dy)/overlay.height,0,1); drawOverlay();
+    if(!bdDrag) return;
+    if(!bdDrag.moved&&Math.hypot(e.clientX-bdDrag.sx,e.clientY-bdDrag.sy)<10) return;
+    bdDrag.moved=true; $('#dragHint').style.display='none';
+    const [lx,ly]=localXY(e,overlay), px=lx*bdDrag.k, py=ly*bdDrag.k;
+    board.x=clamp((px-bdDrag.dx)/overlay.width,0,1); board.y=clamp((py-bdDrag.dy)/overlay.height,0,1); drawOverlay();
   });
   const end=()=>{
-    if(!drag) return; const d=drag; drag=null;
+    if(!bdDrag) return; const d=bdDrag; bdDrag=null;
     if(d.moved){ saveBoard(); return; }
     openEditMode();
   };
   overlay.addEventListener('pointerup',end);
-  overlay.addEventListener('pointercancel',()=>{ if(drag&&drag.moved) saveBoard(); drag=null; });
+  overlay.addEventListener('pointercancel',()=>{ if(bdDrag&&bdDrag.moved) saveBoard(); bdDrag=null; });
 })();
 
 function outSize(){ const L=QUALITY[prefs.quality]||1280; return {W:L,H:Math.round(L*3/4)}; } // 常に横長
@@ -1833,7 +1934,26 @@ function toggleDekigata(){
 }
 /* ===================== 黒板編集モード（黒板を拡大して直接書き換える） ===================== */
 const ED={g:null,sel:-1,cell:null,dpr:1};
-function openEditMode(){ ED.sel=-1; ED.cell=null; stopCam(); openModal('mEdit'); requestAnimationFrame(()=>{ renderEdit(); }); }
+/* 戻る・進む：黒板を変えるたびに、変えた後の状態を覚えておく。
+   同じ工事なら、撮影画面へ行って戻ってきても続けて戻せる（撮影済みの写真を直すときは、開くたびに新しく始める） */
+function edSnap(){ const p=PROJ_OVR||projects.find(p=>p.id===curPj)||{}; return JSON.stringify({b:board,p:{name:p.name||'',hacchu:p.hacchu||'',sekou:p.sekou||''}}); }
+function edHistOpen(){ const k=ED.photo?'photo':'pj:'+curPj; if(!ED.hist||ED.histKey!==k||ED.photo){ ED.hist=[]; ED.pos=-1; ED.histKey=k; } edTrack(); }
+function edTrack(){
+  if(ED.hist&&!ED.inline){ // 文字を打っている途中は覚えない（打ち終わりで1回分）
+    const s=edSnap();
+    if(ED.hist[ED.pos]!==s){ ED.hist.length=ED.pos+1; ED.hist.push(s); if(ED.hist.length>60) ED.hist.shift(); ED.pos=ED.hist.length-1; }
+  }
+  $('#edUndo').disabled=!(ED.pos>0||ED.inline); $('#edRedo').disabled=!(ED.hist&&ED.pos<ED.hist.length-1);
+}
+function edGo(d){
+  commitInline(); closeDrop(); const to=ED.pos+d; if(!ED.hist||to<0||to>=ED.hist.length) return;
+  ED.pos=to; const s=JSON.parse(ED.hist[to]), n=board.blocks.length; board=s.b;
+  const p=PROJ_OVR||projects.find(p=>p.id===curPj); if(p){ Object.assign(p,s.p); if(!PROJ_OVR){ saveProjects(); renderHeader(); } }
+  if(board.blocks.length!==n||(ED.cell&&ED.cell.k==='cell')){ ED.sel=-1; ED.cell=null; } // 欄の数が変わったら選択をはずす
+  saveBoard(); renderEdit(); renderShootInfo(); toast(d<0?'1つ戻しました':'1つ進めました',800);
+}
+$('#edUndo').onclick=()=>edGo(-1); $('#edRedo').onclick=()=>edGo(1);
+function openEditMode(){ ED.sel=-1; ED.cell=null; stopCam(); edHistOpen(); openModal('mEdit'); requestAnimationFrame(()=>{ renderEdit(); }); }
 function closeEditMode(){ commitInline(); closeModal('mEdit'); if(ED.photo){ finishPhotoEdit(); return; } saveBoard(); renderShootInfo(); if(curView==='shoot'&&!document.hidden) startCam(); trkMoved(); }
 function renderEdit(){
   const wrap=$('#edWrap'), cv=$('#edCanvas');
@@ -1962,7 +2082,7 @@ function startInline(h){
   el.onkeydown=e=>{ if(e.key==='Enter'&&!multi){ e.preventDefault(); commitInline(); } if(e.key==='Escape') commitInline(); };
   el.onblur=()=>setTimeout(()=>{ if(document.activeElement!==el&&!$('#mPick').classList.contains('on')) commitInline(); },150);
   box.appendChild(el); el.focus(); el.select?.();
-  ED.inline=el;
+  ED.inline=el; edTrack();
 }
 function redrawEditOnly(){ // 入力中は入力欄を残したまま黒板だけ描き直す
   const cv=$('#edCanvas'), ctx=cv.getContext('2d'); ctx.fillStyle='#2a302d'; ctx.fillRect(0,0,cv.width,cv.height);
@@ -1977,6 +2097,7 @@ function autoKubunFromMain(v){
   else if(board.state){ board.state=''; if(board.kubun==='着手前及び完成写真') board.kubun='施工状況写真'; }
 }
 function renderEdBar(){
+  edTrack();
   const s=$('#edKubun'); s.innerHTML=KUBUN.map(k=>`<option${board.kubun===k?' selected':''}>${k}</option>`).join('');
   $('#edState').textContent= board.state ? (board.state==='着工前'?'対比：着工前':'対比：完成') : '';
   // 絵・表のボタンは「付いている（表示中）」ときに緑
@@ -1991,7 +2112,7 @@ function renderEdSide(){
   const h=ED.cell; const pk=h?pickKeyFor(h):null;
   $('#edSelName').textContent= h&&h.k==='tachi' ? '立会者' : sel.t==='row' ? `「${sel.label||'項目'}」` : names[sel.t];
   $('#edPick').hidden=!pk; $('#edType').hidden=!h||h.k==='sketch';
-  // 🧹消す：選んだマスの文字を一発で空にする（撮影日・差の列・絵は対象外）
+  // 文字クリア：選んだマスの文字を一発で空にする（欄は残る）（撮影日・差の列・絵は対象外）
   $('#edClr').hidden=!h||!(h.k==='value'||h.k==='main'||h.k==='tachi'||h.k==='label'||h.k==='cell')||(h.k==='value'&&sel.key==='date')||(h.k==='cell'&&sel.diff&&h.c===3&&h.r>=0)||!fieldGet(h);
   const att=sel.t==='sketch'||sel.t==='table';
   $('#edPos').hidden=!att; $('#edSz').hidden=!att;
@@ -2067,7 +2188,7 @@ function edAdd(type,key){
 $('#edDone').onclick=()=>closeEditMode();
 $('#bGoShoot').onclick=()=>{ closeModal('mBoard'); if($('#mEdit').classList.contains('on')) closeEditMode(); if(curView!=='shoot') show('shoot'); };
 $('#edPj').onclick=$('#edSet').onclick=()=>{ commitInline(); closeEditMode(); show('set'); };
-$('#edClr').onclick=()=>{ const h=ED.cell; if(!h) return; commitInline(); fieldSet(h,''); renderEdit(); renderShootInfo(); toast('消しました',900); };
+$('#edClr').onclick=()=>{ const h=ED.cell; if(!h) return; commitInline(); fieldSet(h,''); renderEdit(); renderShootInfo(); toast('文字を消しました（「↶ 戻る」で元に戻せます）',1600); };
 $('#edTpl').onclick=()=>{ commitInline(); openBoard('my'); };
 $('#edDesign').onclick=()=>{ commitInline(); openBoard('design'); };
 $('#edAddRow').onclick=()=>openAddRow();
