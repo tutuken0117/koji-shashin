@@ -412,8 +412,13 @@ body.picking #lsBar{display:flex}body.picking #backCamBar,body.picking #hdMenu{d
 .trw .nm{flex:1;min-width:0;min-height:46px;display:flex;align-items:center;gap:8px;border:1.5px solid var(--line);border-radius:10px;background:var(--bg);text-align:left;padding:6px 12px;font-size:16px;font-weight:700}
 .trw .nm i{flex:none;width:16px;font-style:normal;color:var(--sub);font-size:13px}
 .trw .here{flex:none;min-width:58px;border:1.5px solid var(--accent);border-radius:10px;background:var(--panel);color:var(--accent);font-weight:700;font-size:14px}
+.trw .bd{flex:none;width:26px;height:26px;border-radius:6px;color:#fff;font-size:14px;font-weight:700;display:flex;align-items:center;justify-content:center}
+.bd.k0{background:#2f6fd6}.bd.k1{background:#4c7d3a}.bd.k2{background:#d98a12}.bd.k3{background:#9a45c4}
+.trw.sel .nm{border-color:#ffb02e;box-shadow:0 0 0 1px #ffb02e}
+.tract{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 8px;padding:8px;border-radius:10px;background:var(--bg);border:1.5px dashed #ffb02e}
+.tract .btn{flex:1 1 auto;min-height:44px;padding:6px 10px;font-size:15px}.tract input{flex:1 1 100%;min-height:46px;font-size:16px}
+#treeEdit.on{background:var(--accent);color:var(--accent-ink);border-color:var(--accent)}
 .trw.cur .nm{border-color:var(--accent);background:var(--accent-soft)}
-.trw.lv0 .nm{background:var(--accent-soft)}
 .trh{margin:10px 0 4px;font-size:13px;color:var(--sub);font-weight:700}
 .imrow{display:block;width:100%;text-align:left;border:1.5px solid var(--line);border-radius:12px;background:var(--bg);padding:10px 12px;margin-bottom:8px}
 .imrow b{display:block;font-size:16px;line-height:1.4}.imrow small{color:var(--sub);font-size:13px}
@@ -490,7 +495,7 @@ body.picking #lsBar{display:flex}body.picking #backCamBar,body.picking #hdMenu{d
       <div class="card">
         <h3 style="margin-top:0">写管屋のツリー</h3>
         <p class="muted" id="treeInfo" style="margin-top:0"></p>
-        <div class="btns"><button class="btn" id="treeLoad">🌲 ツリーを読み込む</button><button class="btn" id="treeOff">はずす</button></div>
+        <div class="btns"><button class="btn pri" id="treeShow">🌲 ツリーを見る・直す</button><button class="btn" id="treeLoad">ツリーを読み込む</button><button class="btn" id="treeOff">はずす</button></div>
         <input type="file" id="treeFile" accept=".json,application/json,text/plain" hidden>
       </div>
       <div class="card">
@@ -662,7 +667,7 @@ body.picking #lsBar{display:flex}body.picking #backCamBar,body.picking #hdMenu{d
   <div class="note" style="margin-top:8px">🗑 <b>写真をまとめて消すには</b>：メニュー →「写真」→「🗑 削除」を押し、消す写真を選んで下の赤いボタンを押します。</div>
   <div class="note" style="margin-top:8px">🔄 <b>縦向きに持ったまま開いた場合</b>：画面が横向きの配置で表示されます。上下が逆さまなら、シャッターの下の「上下反転」を押してください。</div>
   <div class="note" style="margin-top:8px">📤 撮り終わったら、メニュー →「写真」→「📤 書き出す」で保存し、写管屋にドラッグします。写真に分類が入っているので自動で振り分けられます。</div>
-  <div class="note" style="margin-top:8px">🌲 <b>写管屋で作ったツリーを使うには</b>：写管屋のパソコンで「写管屋ツリー書き出し」を実行し、できたファイルをスマホに移して、「設定」→「ツリーを読み込む」で選びます。黒板編集の上に出る🌲を押すと、ツリーから分類を選べます。</div>
+  <div class="note" style="margin-top:8px">🌲 <b>写管屋で作ったツリーを使うには</b>：写管屋から取り出したツリーのファイルをスマホに移して、「設定」→「ツリーを読み込む」で選びます。黒板編集の上に出る🌲を押すと、ツリーから分類を選べます。「✏️ 直す」で、分類の追加・名前の変更・並べ替え・削除もできます。</div>
   <div class="sticky-go"><button class="btn pri block" data-close>はじめる</button></div>
 </div></div>
 
@@ -738,12 +743,13 @@ body.picking #lsBar{display:flex}body.picking #backCamBar,body.picking #hdMenu{d
 <!-- 文字の候補 -->
 <!-- 写管屋のツリー：分類を選ぶ／読み込む工事を選ぶ -->
 <div class="modal" id="mTree"><div class="sheet">
-  <div class="hd"><h2>ツリーから選ぶ</h2><button class="x" data-close aria-label="閉じる">✕</button></div>
+  <div class="hd"><h2 id="treeTtl">ツリーから選ぶ</h2><button class="btn" id="treeUndo" hidden>↶ 戻る</button><button class="btn" id="treeEdit">✏️ 直す</button><button class="x" data-close aria-label="閉じる">✕</button></div>
+  <p class="muted" id="treeHint" style="margin-top:0"></p>
   <div id="treeList"></div>
 </div></div>
 <div class="modal" id="mTreeImp"><div class="sheet">
-  <div class="hd"><h2>どの工事のツリー？</h2><button class="x" data-close aria-label="閉じる">✕</button></div>
-  <p class="muted" style="margin-top:0">今の工事「<span id="tiName"></span>」に入れるツリーを選んでください。</p>
+  <div class="hd"><h2 id="tiTtl"></h2><button class="x" data-close aria-label="閉じる">✕</button></div>
+  <p class="muted" id="tiMsg" style="margin-top:0"></p>
   <div id="treeImpList"></div>
 </div></div>
 <!-- ＋項目：どの項目を足すか選ぶ -->
@@ -988,21 +994,68 @@ function treePick(path){ // path：[写真区分,工種,種別,細別]
   else T_KEYS.forEach((key,i)=>board.values[key]=w[i]||'');
   board.kubun=k; saveBoard(); renderEdit(); renderShootInfo();
 }
-let treeOpen=new Set();
-function openTree(){
-  commitInline(); closeDrop(); const c=boardCls(); treeOpen=new Set();
+let treeOpen=new Set(), treeEd=false, treeSel='', treeAct='', treeHist=[];
+const T_KIND=['区','工','種','細'], T_NAME=['写真区分','工種','種別','細別'];
+function openTree(edit){
+  if(!TREE) return; commitInline(); closeDrop(); const c=boardCls(); treeOpen=new Set(); treeEd=edit===true; treeSel=''; treeAct=''; treeHist=[];
   if(c){ let p=c.k; treeOpen.add(p); c.w.forEach(s=>{ if(s){ p+='\n'+s; treeOpen.add(p); } }); }
   renderTree(); openModal('mTree'); const cur=$('#treeList .cur'); if(cur) cur.scrollIntoView({block:'center'});
 }
+// 分類の置き場所（同じ段の並び）と番号を、名前の道順から探す
+function treeAt(key){ let l=null, n=null, up=null; for(const s of key.split('\n')){ if(!l){ const d=TREE.t.find(d=>(d.c||[]).some(k=>k.n===s)); if(!d) return null; up=d; l=d.c; } else { up=n; l=n.c||[]; } n=l.find(x=>x.n===s); if(!n) return null; } return {l,n,up,i:l.indexOf(n)}; }
+// ツリーを直す：直す前を覚えておいて「戻る」で戻せるようにする
+function treeDo(fn){
+  const before=JSON.stringify({t:TREE.t,k:board.kubun,v:T_KEYS.map(k=>board.values[k])}); if(fn()===false) return; treeHist.push(before); if(treeHist.length>50) treeHist.shift();
+  TREE.ed=true; treeAct=''; treeSave();
+}
+function treeSave(){ LS.set('tree_'+curPj,TREE); saveBoard(); renderTree(); if($('#mEdit').classList.contains('on')) renderEdit(); if(curView==='set') renderSet(); }
+$('#treeUndo').onclick=()=>{ if(!treeHist.length) return; const h=JSON.parse(treeHist.pop()); TREE.t=h.t; board.kubun=h.k; T_KEYS.forEach((k,i)=>board.values[k]=h.v[i]); treeSel=''; treeAct=''; treeSave(); };
+$('#treeEdit').onclick=()=>{ treeEd=!treeEd; treeSel=''; treeAct=''; renderTree(); };
+// 名前を決める（act：ren＝名前を変える／kid＝下に追加／sib＝同じ段に追加）
+function treeName(act,v){
+  v=v.trim(); if(!v){ toast('名前を入れてください'); return; } const a=treeAt(treeSel); if(!a) return; const lv=treeSel.split('\n').length-1;
+  const l=act==='kid'?(a.n.c||[]):a.l; if(l.some(x=>tN(x.n)===tN(v)&&!(act==='ren'&&x===a.n))){ toast('同じ名前がすでにあります',2000); return; }
+  treeDo(()=>{
+    if(act==='ren'){
+      const path=treeSel.split('\n'), old=path[lv], c=boardCls(), onIt=c&&c.ok&&[c.k,...c.w].slice(0,lv+1).join('\n')===treeSel; // 今の黒板で使っている分類なら、黒板の文字もそろえる
+      a.n.n=v; path[lv]=v; const nk=path.join('\n'); treeOpen=new Set([...treeOpen].map(k=>k===treeSel||k.startsWith(treeSel+'\n')?nk+k.slice(treeSel.length):k)); treeSel=nk;
+      if(onIt){ if(lv===0) board.kubun=v; else if(tN(board.values[T_KEYS[lv-1]])===tN(old)) board.values[T_KEYS[lv-1]]=v; }
+    }
+    else if(act==='kid'){ (a.n.c=a.n.c||[]).push({n:v}); treeOpen.add(treeSel); treeSel+='\n'+v; }
+    else { a.l.splice(a.i+1,0,{n:v}); treeSel=[...treeSel.split('\n').slice(0,-1),v].join('\n'); }
+  });
+  $('#treeList .sel')?.scrollIntoView({block:'nearest'});
+}
+function treeMove(d){ const a=treeAt(treeSel); if(!a||!a.l[a.i+d]) return; treeDo(()=>{ [a.l[a.i],a.l[a.i+d]]=[a.l[a.i+d],a.l[a.i]]; }); }
+async function treeDel(){
+  const a=treeAt(treeSel); if(!a) return; const n=treeCount(a.n.c||[]);
+  if(n&&!await askConfirm(`「${a.n.n}」と、その下の分類${n}個を消しますか？（「↶ 戻る」で元に戻せます）`,'消す')) return;
+  treeDo(()=>{ a.l.splice(a.i,1); if(!a.l.length&&a.up) delete a.up.c; treeSel=''; }); toast('消しました（「↶ 戻る」で元に戻せます）',1800);
+}
+function treeActs(key,lv){ // 直すとき：選んだ分類の下に出すボタン
+  const w=document.createElement('div'), a=treeAt(key); w.className='tract'; if(!a) return w;
+  const bt=(t,fn,dis,cls)=>{ const b=document.createElement('button'); b.className='btn'+(cls?' '+cls:''); b.textContent=t; b.disabled=!!dis; b.onclick=fn; w.appendChild(b); return b; };
+  if(treeAct){
+    const inp=document.createElement('input'); inp.type='text'; inp.value=treeAct==='ren'?a.n.n:''; inp.placeholder=treeAct==='ren'?'新しい名前':`追加する${T_NAME[treeAct==='kid'?lv+1:lv]}の名前`; w.appendChild(inp);
+    const go=()=>treeName(treeAct,inp.value); inp.onkeydown=e=>{ if(e.key==='Enter'&&!e.isComposing){ e.preventDefault(); go(); } };
+    bt('やめる',()=>{ treeAct=''; renderTree(); }); bt('✓ 決定',go,false,'pri'); setTimeout(()=>inp.focus(),30); return w;
+  }
+  const act=x=>()=>{ treeAct=x; renderTree(); };
+  if(lv<3) bt(`＋ 下に${T_NAME[lv+1]}`,act('kid')); bt(`＋ 同じ段に${T_NAME[lv]}`,act('sib')); bt('名前を直す',act('ren'));
+  bt('▲',()=>treeMove(-1),a.i===0); bt('▼',()=>treeMove(1),a.i===a.l.length-1); bt('🗑 消す',treeDel,treeKs().length===1&&lv===0,'danger'); return w;
+}
 function renderTree(){
   const box=$('#treeList'), c=boardCls(), here=c?[c.k,...c.w.filter(Boolean)].join('\n'):''; box.innerHTML='';
+  $('#treeTtl').textContent=treeEd?'ツリーを直す':'ツリーから選ぶ'; $('#treeEdit').textContent=treeEd?'✓ 終わる':'✏️ 直す'; $('#treeEdit').classList.toggle('on',treeEd); $('#treeUndo').hidden=!treeEd||!treeHist.length;
+  $('#treeHint').textContent=treeEd?'直したい分類を押すと、下にボタンが出ます。':'▶を押すと開きます。途中の分類で止めるときは「ここ」。';
   const row=(n,path)=>{
-    const key=path.join('\n'), kids=(n.c||[]).length, open=treeOpen.has(key), el=document.createElement('div'); el.className=`trw lv${path.length-1}${key===here?' cur':''}`; el.style.marginLeft=(path.length-1)*18+'px';
-    const b=document.createElement('button'); b.className='nm'; b.innerHTML=`<i>${kids?(open?'▼':'▶'):''}</i><span></span>`; b.querySelector('span').textContent=n.n;
-    const pick=()=>{ closeModal('mTree'); treePick(path); };
-    b.onclick=kids?()=>{ open?treeOpen.delete(key):treeOpen.add(key); renderTree(); }:pick; el.appendChild(b);
-    if(kids){ const h=document.createElement('button'); h.className='here'; h.textContent='ここ'; h.setAttribute('aria-label',n.n+'を選ぶ'); h.onclick=pick; el.appendChild(h); }
-    box.appendChild(el); if(kids&&open) n.c.forEach(x=>row(x,[...path,x.n]));
+    const key=path.join('\n'), lv=path.length-1, kids=(n.c||[]).length, open=treeOpen.has(key), sel=treeEd&&treeSel===key, el=document.createElement('div'); el.className=`trw${!treeEd&&key===here?' cur':''}${sel?' sel':''}`; el.style.marginLeft=lv*16+'px';
+    const b=document.createElement('button'); b.className='nm'; b.innerHTML=`<i>${kids?(open?'▼':'▶'):''}</i><em class="bd k${lv}" style="font-style:normal">${T_KIND[lv]}</em><span></span>`; b.querySelector('span').textContent=n.n;
+    const pick=()=>{ closeModal('mTree'); treePick(path); }, tog=()=>{ open?treeOpen.delete(key):treeOpen.add(key); };
+    b.onclick=treeEd?()=>{ if(sel||!open) tog(); treeSel=key; treeAct=''; renderTree(); } : kids?()=>{ tog(); renderTree(); } : pick; el.appendChild(b);
+    if(kids&&!treeEd){ const h=document.createElement('button'); h.className='here'; h.textContent='ここ'; h.setAttribute('aria-label',n.n+'を選ぶ'); h.onclick=pick; el.appendChild(h); }
+    box.appendChild(el); if(sel) box.appendChild(treeActs(key,lv));
+    if(kids&&open) n.c.forEach(x=>row(x,[...path,x.n]));
   };
   TREE.t.forEach(d=>{ if(TREE.t.length>1) box.insertAdjacentHTML('beforeend',`<div class="trh">${esc(d.n)}</div>`); (d.c||[]).forEach(k=>row(k,[k.n])); });
 }
@@ -1011,19 +1064,30 @@ const treeCount=t=>t.reduce((s,n)=>s+1+treeCount(n.c||[]),0);
 function treeClean(l,d=0){ return (Array.isArray(l)?l:[]).filter(n=>n&&typeof n.n==='string'&&n.n.trim()).map(n=>{ const c=d<4?treeClean(n.c,d+1):[]; return c.length?{n:n.n.trim(),c}:{n:n.n.trim()}; }); }
 function treeSet(it,at){
   TREE={name:it.name||'',at:at||'',t:treeClean(it.tree)}; LS.set('tree_'+curPj,TREE);
-  board.kubun=kubunFit(board.kubun); saveBoard(); closeModal('mTreeImp'); renderSet(); toast('ツリーを読み込みました。黒板編集の上の🌲から選べます',2800);
+  board.kubun=kubunFit(board.kubun); saveBoard(); renderSet(); toast(`「${proj().name}」にツリーを入れました。黒板編集の上の🌲から選べます`,3200);
+}
+// いくつかの中から1つ選んでもらう（閉じたら null）
+function treeAsk(ttl,msg,items){
+  return new Promise(res=>{
+    $('#tiTtl').textContent=ttl; $('#tiMsg').textContent=msg; const box=$('#treeImpList'); box.innerHTML=''; let done=false; const end=v=>{ if(done) return; done=true; mo.disconnect(); closeModal('mTreeImp'); res(v); };
+    items.forEach((x,i)=>{ const b=document.createElement('button'); b.className='imrow'+(x.on?' same':''); b.innerHTML='<b></b><small></small>'; b.querySelector('b').textContent=x.t; b.querySelector('small').textContent=x.s||''; b.onclick=()=>end(i); box.appendChild(b); });
+    openModal('mTreeImp'); const mo=new MutationObserver(()=>{ if(!$('#mTreeImp').classList.contains('on')) end(null); }); mo.observe($('#mTreeImp'),{attributes:true,attributeFilter:['class']});
+  });
 }
 async function treeImport(file){
   let j=null; try{ j=JSON.parse((await file.text()).replace(/^\uFEFF/,'')); }catch(e){}
   const list=j&&j.type==='shakanya-tree'&&Array.isArray(j.list)?j.list.filter(x=>treeClean(x.tree).length):[];
   if(!list.length){ toast('写管屋のツリーのファイルではないようです',2600); return; }
-  $('#tiName').textContent=proj().name||'（名前なし）'; const box=$('#treeImpList'), same=x=>tN(x.name).toLowerCase()===tN(proj().name).toLowerCase(); box.innerHTML='';
-  list.map((x,i)=>({x,i,s:same(x)})).sort((a,b)=>b.s-a.s||a.i-b.i).forEach(({x,s})=>{
-    const t=treeClean(x.tree), ks=t.flatMap(d=>d.c||[]), w=[...new Set(ks.flatMap(k=>k.c||[]).map(n=>n.n).filter(n=>!tState(n)))];
-    const b=document.createElement('button'); b.className='imrow'+(s?' same':''); b.innerHTML='<b></b><small></small>'; b.querySelector('b').textContent=x.name;
-    b.querySelector('small').textContent=(s?'今の工事と同じ名前・':'')+`分類${treeCount(t)}個（${w.slice(0,3).join('・')||ks[0].n}${w.length>3?' ほか':''}）`+(x.no?'・'+x.no:'');
-    b.onclick=()=>treeSet(x,j.at); box.appendChild(b); });
-  openModal('mTreeImp');
+  let x=list[0]; if(list.length>1){ const i=await treeAsk('どの工事のツリー？','読み込むツリーを選んでください。',list.map(x=>({t:x.name,s:`分類${treeCount(treeClean(x.tree))}個${x.no?'・'+x.no:''}`}))); if(i===null) return; x=list[i]; }
+  // 入れる先：同じ名前の工事があればそこへ。なければ選んでもらう
+  const same=p=>p.name&&tN(p.name).toLowerCase()===tN(x.name).toLowerCase(); let to=same(proj())?proj():projects.find(same);
+  if(!to){
+    const l=[proj(),...projects.filter(p=>p.id!==curPj)]; const i=await treeAsk('どの工事に入れますか？',`「${x.name}」のツリーを入れる工事を選んでください。`,[...l.map((p,k)=>({t:p.name||'（名称未設定）',s:k?'':'今の工事'})),{t:'＋ 新しい工事として追加',s:x.name,on:true}]);
+    if(i===null) return; if(i<l.length) to=l[i]; else { to={id:uid(),name:x.name,sekou:proj().sekou||DEFAULT_SEKOU,hacchu:'',daibunrui:'工事'}; projects.push(to); }
+  }
+  if(to.id!==curPj||!projects.some(p=>p.id===curPj)){ curPj=to.id; saveProjects(); await switchProject(); } else saveProjects();
+  if(TREE&&TREE.ed&&!await askConfirm('この工事のツリーは、アプリで直してあります。読み込むと、直した内容は消えます。','読み込む')) { renderSet(); return; }
+  treeSet(x,j.at);
 }
 function applyPattern(p){
   Object.assign(board,{pname:p.name,blocks:normalizeBlocks(JSON.parse(JSON.stringify(p.blocks))),kubun:p.kubun||'施工状況写真',state:p.state||'',small:!!p.small,none:!!p.none,narrow:!!p.narrow,title:''});
@@ -2654,7 +2718,7 @@ async function exportRun(list){
 /* ===================== 設定 ===================== */
 function renderSet(){
   const sel=$('#pjSel'); sel.innerHTML=projects.map(p=>`<option value="${p.id}" ${p.id===curPj?'selected':''}>${esc(p.name||'（名称未設定）')}</option>`).join('');
-  $('#treeInfo').textContent=TREE?`読み込み済み：分類${treeCount(TREE.t)}個${TREE.name&&tN(TREE.name)!==tN(proj().name)?`（${TREE.name}）`:''}${TREE.at?'・'+TREE.at+' に書き出したもの':''}`:'写管屋で作った分類を読み込むと、黒板編集でツリーから選べます（この工事だけの設定）。'; $('#treeOff').hidden=!TREE;
+  $('#treeInfo').textContent=TREE?`読み込み済み：分類${treeCount(TREE.t)}個${TREE.name&&tN(TREE.name)!==tN(proj().name)?`（${TREE.name}）`:''}${TREE.at?'・'+TREE.at+' に書き出したもの':''}${TREE.ed?'・アプリで直してあります':''}`:'写管屋で作った分類を読み込むと、黒板編集でツリーから選べます（この工事だけの設定）。'; $('#treeOff').hidden=$('#treeShow').hidden=!TREE;
   const p=proj(); $('#pjN').value=p.name; $('#pjS').value=p.sekou; $('#pjH').value=p.hacchu||'';
   $$('#qSeg button').forEach(b=>b.classList.toggle('on',b.dataset.q===prefs.quality));
   $('#optGuideOp').value=prefs.guideOp; $('#optTrack').checked=trkOn();
@@ -2665,6 +2729,7 @@ $('#pjAdd').onclick=async()=>{ const p={id:uid(),name:'',sekou:proj().sekou||DEF
 ['pjN','pjS','pjH'].forEach(id=>$('#'+id).addEventListener('input',()=>{ const p=projects.find(p=>p.id===curPj); if(!p) return; p.name=$('#pjN').value; p.sekou=$('#pjS').value; p.hacchu=$('#pjH').value; saveProjects(); renderHeader(); }));
 
 $$('#qSeg button').forEach(b=>b.onclick=()=>{ prefs.quality=b.dataset.q; savePrefs(); renderSet(); releaseCam(); }); // 次に撮影画面へ戻ったとき、新しい画質に合った解像度でカメラを起動する
+$('#treeShow').onclick=()=>openTree(true);
 $('#treeLoad').onclick=()=>$('#treeFile').click();
 $('#treeFile').addEventListener('change',e=>{ const f=e.target.files[0]; e.target.value=''; if(f) treeImport(f); });
 $('#treeOff').onclick=async()=>{ if(!await askConfirm('この工事のツリーをはずしますか？（写真や黒板はそのまま残ります）','はずす')) return; TREE=null; LS.set('tree_'+curPj,null); if(!KUBUN.includes(board.kubun)) board.kubun='その他'; saveBoard(); renderSet(); toast('ツリーをはずしました'); };
