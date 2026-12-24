@@ -408,17 +408,27 @@ body.picking #lsBar{display:flex}body.picking #backCamBar,body.picking #hdMenu{d
 .edtree.warn{border-color:#ffb02e;color:#ffd48a}
 @media (orientation:landscape) and (max-width:760px){.edtree{max-width:170px}}
 @media (orientation:portrait){.edtree{max-width:none;flex:1}.edkb{align-self:stretch}}
-.trw{display:flex;align-items:stretch;gap:6px;margin-bottom:4px}
-.trw .nm{flex:1;min-width:0;min-height:46px;display:flex;align-items:center;gap:8px;border:1.5px solid var(--line);border-radius:10px;background:var(--bg);text-align:left;padding:6px 12px;font-size:16px;font-weight:700}
-.trw .nm i{flex:none;width:16px;font-style:normal;color:var(--sub);font-size:13px}
-.trw .here{flex:none;min-width:58px;border:1.5px solid var(--accent);border-radius:10px;background:var(--panel);color:var(--accent);font-weight:700;font-size:14px}
-.trw .bd{flex:none;width:26px;height:26px;border-radius:6px;color:#fff;font-size:14px;font-weight:700;display:flex;align-items:center;justify-content:center}
+.trw{display:flex;align-items:center;gap:6px;height:38px;border-bottom:1px solid var(--line);background:var(--panel);cursor:pointer;touch-action:pan-y;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;-webkit-tap-highlight-color:transparent}
+.trw .cv{flex:none;width:24px;height:100%;display:flex;align-items:center;justify-content:center;font-style:normal;font-size:11px;color:var(--sub)}
+.trw .bd{flex:none;width:20px;height:20px;border-radius:5px;color:#fff;font-size:12px;font-weight:700;font-style:normal;display:flex;align-items:center;justify-content:center}
 .bd.k0{background:#2f6fd6}.bd.k1{background:#4c7d3a}.bd.k2{background:#d98a12}.bd.k3{background:#9a45c4}
-.trw.sel .nm{border-color:#ffb02e;box-shadow:0 0 0 1px #ffb02e}
-.tract{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 8px;padding:8px;border-radius:10px;background:var(--bg);border:1.5px dashed #ffb02e}
-.tract .btn{flex:1 1 auto;min-height:44px;padding:6px 10px;font-size:15px}.tract input{flex:1 1 100%;min-height:46px;font-size:16px}
-#treeEdit.on{background:var(--accent);color:var(--accent-ink);border-color:var(--accent)}
-.trw.cur .nm{border-color:var(--accent);background:var(--accent-soft)}
+.trw .tx{flex:1;min-width:0;font-size:15px;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.trw small{flex:none;font-size:13px}
+.ad{flex:none;width:38px;height:36px;border:0;background:none;color:var(--sub);font-size:17px;font-weight:700;padding:0}.ad.del{color:var(--warn);font-size:15px}
+.trin{flex:1;min-width:0;height:32px!important;min-height:0!important;padding:2px 8px!important;font-size:16px!important;font-weight:700;border:2px solid #ffb02e!important;border-radius:7px}
+.trw.cur{background:var(--accent-soft);box-shadow:inset 4px 0 0 var(--accent)}
+.trw.drag{position:relative;z-index:5;background:var(--accent-soft);box-shadow:0 4px 16px rgba(0,0,0,.45);border-radius:8px;opacity:.96}
+#mTree .hd{padding-bottom:4px}#treeHint{margin:0 0 6px;font-size:12px}#treeUndo{min-height:40px;padding:4px 12px}
+#treeFigs{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:8px}#treeFigs:empty{display:none}#treeFigs .btn{flex:1 1 auto;min-height:42px;padding:4px 10px}
+/* 出来形の図 */
+.figrow{display:flex;align-items:center;gap:10px;width:100%;text-align:left;border:1.5px solid var(--line);border-radius:10px;background:var(--bg);padding:6px;margin-bottom:6px}
+.figrow.on{border-color:var(--accent);background:var(--accent-soft)}.figrow img{flex:none;width:112px;height:56px;object-fit:contain;background:#fff;border-radius:6px}.figrow b{display:block;font-size:16px}.figrow small{color:var(--sub);font-size:12px}
+#fgImg{display:block;width:100%;max-height:30vh;object-fit:contain;background:#fff;border-radius:8px;margin-bottom:6px}
+.fgl{display:flex;align-items:center;gap:6px;margin-bottom:6px;font-size:12px;color:var(--sub)}.fgl input,.fgl select{min-height:36px!important;height:36px;padding:2px 8px!important;font-size:16px!important;min-width:0}.fgl .btn{min-height:34px;padding:2px 10px;font-size:13px;flex:none}
+#fgPath{flex:1;min-width:0;line-height:1.35}
+.fgp{display:grid;grid-template-columns:30px minmax(0,1fr) 66px 66px 42px 28px;gap:4px;align-items:center;margin-bottom:4px}
+.fgp.hd2{font-size:11px;color:var(--sub);margin-bottom:2px;text-align:center}.fgp input[type=text]{height:36px;min-height:0!important;padding:2px 6px!important;font-size:16px!important;min-width:0;width:100%}.fgp .b,.fgp .c{text-align:right}.fgp .a{font-size:14px!important}
+.fgp input[type=checkbox]{width:22px;height:22px;margin:0 auto}.fgp .df{text-align:center;font-size:14px}.fgp .df.out{background:#c62f24;color:#fff;border-radius:6px}.fgp .df.sha{background:#ffb02e;color:#1a1200;border-radius:6px}.fgp .ad{width:28px}
 .trh{margin:10px 0 4px;font-size:13px;color:var(--sub);font-weight:700}
 .imrow{display:block;width:100%;text-align:left;border:1.5px solid var(--line);border-radius:12px;background:var(--bg);padding:10px 12px;margin-bottom:8px}
 .imrow b{display:block;font-size:16px;line-height:1.4}.imrow small{color:var(--sub);font-size:13px}
@@ -493,9 +503,9 @@ body.picking #lsBar{display:flex}body.picking #backCamBar,body.picking #hdMenu{d
         <label class="f" for="pjS">施工者（受注者）</label><input type="text" id="pjS" placeholder="例：○○建設株式会社">
       </div>
       <div class="card">
-        <h3 style="margin-top:0">写管屋のツリー</h3>
+        <h3 style="margin-top:0">ツリーと出来形の図</h3>
         <p class="muted" id="treeInfo" style="margin-top:0"></p>
-        <div class="btns"><button class="btn pri" id="treeShow">🌲 ツリーを見る・直す</button><button class="btn" id="treeLoad">ツリーを読み込む</button><button class="btn" id="treeOff">はずす</button></div>
+        <div class="btns"><button class="btn" id="treeLoad">📂 工事データを読み込む</button><button class="btn" id="treeOff">ツリーをはずす</button></div>
         <input type="file" id="treeFile" accept=".json,application/json,text/plain" hidden>
       </div>
       <div class="card">
@@ -526,6 +536,8 @@ body.picking #lsBar{display:flex}body.picking #backCamBar,body.picking #hdMenu{d
     <div class="hd"><h2>メニュー</h2><button class="x" data-close aria-label="閉じる">✕</button></div>
     <div class="menulist" id="menuList">
       <button data-v="shoot"><span class="ic">📷</span>撮影する</button>
+      <button data-m="tree"><span class="ic">🌲</span>ツリー（工種・種別）</button>
+      <button data-m="fig"><span class="ic">📐</span>出来形の図</button>
       <button data-v="list"><span class="ic">🖼️</span>写真</button>
       <button data-v="cmp"><span class="ic">↔️</span>着工前・完成の対比</button>
       <button data-v="set"><span class="ic">⚙️</span>設定（工事・画質）</button>
@@ -552,6 +564,7 @@ body.picking #lsBar{display:flex}body.picking #backCamBar,body.picking #hdMenu{d
         <button class="edb tg" id="edAddSketch" aria-label="絵を付ける・消す">絵</button>
         <button class="edb tg" id="edAddTable" aria-label="表を付ける・消す">表</button>
         <button class="edb" id="edAddMain">＋説明</button>
+        <button class="edb tg" id="edFig">📐図</button>
       </div>
       <div class="edsel" id="edSel" hidden>
         <div class="edselname" id="edSelName"></div>
@@ -667,7 +680,8 @@ body.picking #lsBar{display:flex}body.picking #backCamBar,body.picking #hdMenu{d
   <div class="note" style="margin-top:8px">🗑 <b>写真をまとめて消すには</b>：メニュー →「写真」→「🗑 削除」を押し、消す写真を選んで下の赤いボタンを押します。</div>
   <div class="note" style="margin-top:8px">🔄 <b>縦向きに持ったまま開いた場合</b>：画面が横向きの配置で表示されます。上下が逆さまなら、シャッターの下の「上下反転」を押してください。</div>
   <div class="note" style="margin-top:8px">📤 撮り終わったら、メニュー →「写真」→「📤 書き出す」で保存し、写管屋にドラッグします。写真に分類が入っているので自動で振り分けられます。</div>
-  <div class="note" style="margin-top:8px">🌲 <b>写管屋で作ったツリーを使うには</b>：写管屋から取り出したツリーのファイルをスマホに移して、「設定」→「ツリーを読み込む」で選びます。黒板編集の上に出る🌲を押すと、ツリーから分類を選べます。「✏️ 直す」で、分類の追加・名前の変更・並べ替え・削除もできます。</div>
+  <div class="note" style="margin-top:8px">🌲 <b>写管屋で作ったツリーを使うには</b>：写管屋から取り出したツリーのファイルをスマホに移して、「設定」→「工事データを読み込む」で選びます。ツリーは、メニューの「ツリー」か、黒板編集の上の🌲から開きます。押すと選び、2回押すと名前を直し（🗑で消す）、＋で追加、長押しで上下に動かせます。</div>
+  <div class="note" style="margin-top:8px">📐 <b>出来形の写真を撮るには</b>：メニューの「出来形の図」で図を選び、測点にチェックを付けて「黒板に入れる」を押すと、図と表が黒板に入ります。実測値を打つと差が出ます。「＋ 図を追加」で、図の写真や画像からいつでも足せます。</div>
   <div class="sticky-go"><button class="btn pri block" data-close>はじめる</button></div>
 </div></div>
 
@@ -743,9 +757,26 @@ body.picking #lsBar{display:flex}body.picking #backCamBar,body.picking #hdMenu{d
 <!-- 文字の候補 -->
 <!-- 写管屋のツリー：分類を選ぶ／読み込む工事を選ぶ -->
 <div class="modal" id="mTree"><div class="sheet">
-  <div class="hd"><h2 id="treeTtl">ツリーから選ぶ</h2><button class="btn" id="treeUndo" hidden>↶ 戻る</button><button class="btn" id="treeEdit">✏️ 直す</button><button class="x" data-close aria-label="閉じる">✕</button></div>
-  <p class="muted" id="treeHint" style="margin-top:0"></p>
+  <div class="hd"><h2>ツリー</h2><button class="btn" id="treeUndo" hidden>↶ 戻る</button><button class="x" data-close aria-label="閉じる">✕</button></div>
+  <p class="muted" id="treeHint">押す＝選ぶ　2回押す＝名前を直す　長押し＝上下に動かす</p>
   <div id="treeList"></div>
+  <div class="sticky-go"><div id="treeFigs"></div><button class="camfoot" id="treeGo">📷 撮影</button></div>
+</div></div>
+<!-- 出来形の図 -->
+<div class="modal" id="mFig"><div class="sheet">
+  <div class="hd"><h2>出来形の図</h2><button class="x" data-close aria-label="閉じる">✕</button></div>
+  <div id="figList"></div>
+  <button class="btn block" id="figAdd">＋ 図を追加（写真・画像から）</button>
+  <input type="file" id="figFile" accept="image/*" hidden>
+</div></div>
+<div class="modal" id="mFigSet"><div class="sheet">
+  <div class="hd"><input type="text" id="fgName" placeholder="図の名前（例：厚さ）" aria-label="図の名前" style="flex:1;min-width:0;font-weight:700"><button class="x" data-close aria-label="閉じる">✕</button></div>
+  <img id="fgImg" alt="出来形の図">
+  <div class="fgl"><span id="fgPath"></span><button class="btn" id="fgHere">今の分類に</button><button class="btn" id="fgImgCh">画像を変える</button></div>
+  <div class="fgl"><span>単位</span><select id="fgUnit" style="width:72px"><option value="mm">mm</option><option value="m">m</option></select><span>規格値(mm)</span><input type="text" id="fgLo" placeholder="下 −30" aria-label="規格値の下限" style="width:76px"><span>〜</span><input type="text" id="fgHi" placeholder="上 なし" aria-label="規格値の上限" style="width:76px"></div>
+  <div id="fgPts"></div>
+  <div class="btns" style="margin-top:4px"><button class="btn" id="fgAdd">＋ 測点</button><button class="btn" id="fgOff">黒板からはずす</button><button class="btn danger" id="fgDel">🗑 図を消す</button></div>
+  <div class="sticky-go"><button class="camfoot" id="fgUse"></button></div>
 </div></div>
 <div class="modal" id="mTreeImp"><div class="sheet">
   <div class="hd"><h2 id="tiTtl"></h2><button class="x" data-close aria-label="閉じる">✕</button></div>
@@ -838,12 +869,12 @@ function drawShapes(ctx,shapes,x,y,w,h,color){
   ctx.restore();
 }
 // 差＝実測−設計（小数の桁は入力に合わせる）
-function calcDiff(b,c){
+function calcDiff(b,c,mul){ // mul：設計値・実測値がmのとき1000（差をmmで出す）
   const norm=v=>String(v??'').replace(/[０-９．－]/g,ch=>String.fromCharCode(ch.charCodeAt(0)-0xFEE0)).replace(/ー|−/g,'-').trim();
   const B=norm(b), C=norm(c); if(!B||!C) return '';
   const nb=parseFloat(B), nc=parseFloat(C); if(isNaN(nb)||isNaN(nc)) return '';
   const dec=s=>{ const m=s.match(/\.(\d+)/); return m?m[1].length:0; };
-  const k=Math.max(dec(B),dec(C)), d=nc-nb;
+  const k=mul>1?0:Math.max(dec(B),dec(C)), d=(nc-nb)*(mul||1);
   if(Math.abs(d)<Math.pow(10,-k)/2) return '±'+(0).toFixed(k);
   return (d>0?'+':'')+d.toFixed(k);
 }
@@ -974,7 +1005,7 @@ const kubunIsPre=k=>TREE?tPre(k):k==='着手前及び完成写真';
 function treeCls(m){
   const f=treeKubun(m.kubun); if(!f) return null;
   if(m.state&&!tKid(f.k,m.koushu)){ const s=(f.k.c||[]).find(c=>tState(c.n)===m.state); if(s) return {d:f.d,k:f.k.n,w:[s.n,'',''],ok:true}; } // 「着工前」「完成」のフォルダーがあればそこへ
-  let n=f.k, ok=true; const w=[m.koushu,m.shubetsu,m.saibetsu].map(s=>{ if(!tN(s)){ n=null; return ''; } const c=tKid(n,s); if(c){ n=c; return c.n; } ok=false; n=null; return String(s).trim(); });
+  let n=f.k, ok=true; const w=[m.koushu,m.shubetsu,m.saibetsu].map(s=>{ if(!tN(s)){ n=null; return ''; } const c=tKid(n,s); if(c){ n=c; return c.n; } if(n&&(n.c||[]).length) ok=false; n=null; return String(s).trim(); });
   return {d:f.d,k:f.k.n,w,ok};
 }
 const boardCls=()=>treeCls({kubun:board.kubun,state:board.state,koushu:board.values.koushu,shubetsu:board.values.shubetsu,saibetsu:board.values.saibetsu});
@@ -991,80 +1022,221 @@ function treeTrim(key){ for(let i=T_KEYS.indexOf(key)+1;i>0&&i<3;i++){ const v=b
 function treePick(path){ // path：[写真区分,工種,種別,細別]
   const [k,...w]=path, st=w.length===1&&tState(w[0]);
   if(st){ const mb=board.blocks.find(b=>b.t==='main'); if(mb&&tState(mb.text)!==st) mb.text=wordsOf('main').find(x=>tState(x)===st)||w[0]; board.state=st; }
+  else if(!w.length){ const f=treeKubun(k); let n=f&&f.k; T_KEYS.forEach(key=>{ n=n&&tKid(n,board.values[key]); if(!n) board.values[key]=''; }); } // 区分だけ変えたとき：同じ工種がその区分にもあれば残す
   else T_KEYS.forEach((key,i)=>board.values[key]=w[i]||'');
-  board.kubun=k; saveBoard(); renderEdit(); renderShootInfo();
+  board.kubun=k; const f=FIGS.find(x=>x.id===figUsing()); if(f&&!(f.path&&f.path.length===path.length&&f.path.every((s,i)=>tN(s)===tN(path[i])))) figOff(true); // ちがう分類に変えたら、出来形の図と表をはずす
+  saveBoard(); if($('#mEdit').classList.contains('on')) renderEdit(); renderShootInfo();
 }
-let treeOpen=new Set(), treeEd=false, treeSel='', treeAct='', treeHist=[];
+let treeOpen=new Set(), treeEdit=null, treeHist=[]; // treeEdit：名前を打っている分類 {key,mode:'ren'|'kid'}
 const T_KIND=['区','工','種','細'], T_NAME=['写真区分','工種','種別','細別'];
-function openTree(edit){
-  if(!TREE) return; commitInline(); closeDrop(); const c=boardCls(); treeOpen=new Set(); treeEd=edit===true; treeSel=''; treeAct=''; treeHist=[];
+async function openTree(){
+  commitInline(); closeDrop();
+  if(!TREE){ // まだツリーがない工事
+    if(!await askConfirm('この工事には、まだツリーがありません。写真区分だけのツリーから作りますか？（写管屋のデータがあるときは「設定」→「工事データを読み込む」）','作る')) return;
+    TREE={name:'',at:'',t:[{n:'工事',c:KUBUN.map(n=>({n}))}],ed:true}; board.kubun=kubunFit(board.kubun); LS.set('tree_'+curPj,TREE); saveBoard();
+  }
+  const c=boardCls(); treeOpen=new Set(); treeEdit=null; treeHist=[];
   if(c){ let p=c.k; treeOpen.add(p); c.w.forEach(s=>{ if(s){ p+='\n'+s; treeOpen.add(p); } }); }
-  renderTree(); openModal('mTree'); const cur=$('#treeList .cur'); if(cur) cur.scrollIntoView({block:'center'});
+  renderTree(); openModal('mTree'); const cur=$('#treeList .cur'); if(cur) cur.scrollIntoView({block:'center'}); else $('#mTree .sheet').scrollTop=0;
 }
-// 分類の置き場所（同じ段の並び）と番号を、名前の道順から探す
+// 分類の置き場所（同じ段の並び）を、名前の道順から探す
 function treeAt(key){ let l=null, n=null, up=null; for(const s of key.split('\n')){ if(!l){ const d=TREE.t.find(d=>(d.c||[]).some(k=>k.n===s)); if(!d) return null; up=d; l=d.c; } else { up=n; l=n.c||[]; } n=l.find(x=>x.n===s); if(!n) return null; } return {l,n,up,i:l.indexOf(n)}; }
-// ツリーを直す：直す前を覚えておいて「戻る」で戻せるようにする
+// 直す前を覚えておいて「戻る」で戻せるようにする
 function treeDo(fn){
-  const before=JSON.stringify({t:TREE.t,k:board.kubun,v:T_KEYS.map(k=>board.values[k])}); if(fn()===false) return; treeHist.push(before); if(treeHist.length>50) treeHist.shift();
-  TREE.ed=true; treeAct=''; treeSave();
+  const before=JSON.stringify({t:TREE.t,k:board.kubun,v:T_KEYS.map(k=>board.values[k]),f:FIGS.map(f=>[f.id,f.path])}); fn(); treeHist.push(before); if(treeHist.length>50) treeHist.shift();
+  TREE.ed=true; treeSave();
 }
 function treeSave(){ LS.set('tree_'+curPj,TREE); saveBoard(); renderTree(); if($('#mEdit').classList.contains('on')) renderEdit(); if(curView==='set') renderSet(); }
-$('#treeUndo').onclick=()=>{ if(!treeHist.length) return; const h=JSON.parse(treeHist.pop()); TREE.t=h.t; board.kubun=h.k; T_KEYS.forEach((k,i)=>board.values[k]=h.v[i]); treeSel=''; treeAct=''; treeSave(); };
-$('#treeEdit').onclick=()=>{ treeEd=!treeEd; treeSel=''; treeAct=''; renderTree(); };
-// 名前を決める（act：ren＝名前を変える／kid＝下に追加／sib＝同じ段に追加）
-function treeName(act,v){
-  v=v.trim(); if(!v){ toast('名前を入れてください'); return; } const a=treeAt(treeSel); if(!a) return; const lv=treeSel.split('\n').length-1;
-  const l=act==='kid'?(a.n.c||[]):a.l; if(l.some(x=>tN(x.n)===tN(v)&&!(act==='ren'&&x===a.n))){ toast('同じ名前がすでにあります',2000); return; }
+$('#treeUndo').onclick=()=>{ if(!treeHist.length) return; const h=JSON.parse(treeHist.pop()); TREE.t=h.t; board.kubun=h.k; T_KEYS.forEach((k,i)=>board.values[k]=h.v[i]); h.f.forEach(([id,p])=>{ const f=FIGS.find(x=>x.id===id); if(f&&JSON.stringify(f.path)!==JSON.stringify(p)){ f.path=p; figSave(f); } }); treeEdit=null; treeSave(); };
+// 名前の打ち込みを決める
+function treeCommit(v,blur){
+  const ed=treeEdit; if(!ed) return; v=v.trim(); const a=treeAt(ed.key); if(!a||!v||(ed.mode==='ren'&&v===a.n.n)){ treeEdit=null; renderTree(); return; }
+  const lv=ed.key.split('\n').length-1, l=ed.mode==='kid'?(a.n.c||[]):a.l;
+  if(l.some(x=>tN(x.n)===tN(v)&&!(ed.mode==='ren'&&x===a.n))){ toast('同じ名前がすでにあります',2000); if(blur){ treeEdit=null; renderTree(); } return; }
+  treeEdit=null;
   treeDo(()=>{
-    if(act==='ren'){
-      const path=treeSel.split('\n'), old=path[lv], c=boardCls(), onIt=c&&c.ok&&[c.k,...c.w].slice(0,lv+1).join('\n')===treeSel; // 今の黒板で使っている分類なら、黒板の文字もそろえる
-      a.n.n=v; path[lv]=v; const nk=path.join('\n'); treeOpen=new Set([...treeOpen].map(k=>k===treeSel||k.startsWith(treeSel+'\n')?nk+k.slice(treeSel.length):k)); treeSel=nk;
-      if(onIt){ if(lv===0) board.kubun=v; else if(tN(board.values[T_KEYS[lv-1]])===tN(old)) board.values[T_KEYS[lv-1]]=v; }
-    }
-    else if(act==='kid'){ (a.n.c=a.n.c||[]).push({n:v}); treeOpen.add(treeSel); treeSel+='\n'+v; }
-    else { a.l.splice(a.i+1,0,{n:v}); treeSel=[...treeSel.split('\n').slice(0,-1),v].join('\n'); }
+    if(ed.mode==='kid'){ (a.n.c=a.n.c||[]).push({n:v}); treeOpen.add(ed.key); return; }
+    const path=ed.key.split('\n'), old=path[lv], c=boardCls(), onIt=c&&[c.k,...c.w].slice(0,lv+1).join('\n')===ed.key; // 今の黒板・図で使っている分類なら、そちらの名前もそろえる
+    a.n.n=v; path[lv]=v; const nk=path.join('\n'); treeOpen=new Set([...treeOpen].map(k=>k===ed.key||k.startsWith(ed.key+'\n')?nk+k.slice(ed.key.length):k));
+    if(onIt&&tN(board.values[T_KEYS[lv-1]])===tN(old)) board.values[T_KEYS[lv-1]]=v;
+    FIGS.forEach(f=>{ if((f.path||[]).slice(0,lv+1).map(tN).join('\n')===ed.key.split('\n').map(tN).join('\n')){ f.path=f.path.map((s,i)=>i===lv?v:s); figSave(f); } });
   });
-  $('#treeList .sel')?.scrollIntoView({block:'nearest'});
 }
-function treeMove(d){ const a=treeAt(treeSel); if(!a||!a.l[a.i+d]) return; treeDo(()=>{ [a.l[a.i],a.l[a.i+d]]=[a.l[a.i+d],a.l[a.i]]; }); }
-async function treeDel(){
-  const a=treeAt(treeSel); if(!a) return; const n=treeCount(a.n.c||[]);
-  if(n&&!await askConfirm(`「${a.n.n}」と、その下の分類${n}個を消しますか？（「↶ 戻る」で元に戻せます）`,'消す')) return;
-  treeDo(()=>{ a.l.splice(a.i,1); if(!a.l.length&&a.up) delete a.up.c; treeSel=''; }); toast('消しました（「↶ 戻る」で元に戻せます）',1800);
-}
-function treeActs(key,lv){ // 直すとき：選んだ分類の下に出すボタン
-  const w=document.createElement('div'), a=treeAt(key); w.className='tract'; if(!a) return w;
-  const bt=(t,fn,dis,cls)=>{ const b=document.createElement('button'); b.className='btn'+(cls?' '+cls:''); b.textContent=t; b.disabled=!!dis; b.onclick=fn; w.appendChild(b); return b; };
-  if(treeAct){
-    const inp=document.createElement('input'); inp.type='text'; inp.value=treeAct==='ren'?a.n.n:''; inp.placeholder=treeAct==='ren'?'新しい名前':`追加する${T_NAME[treeAct==='kid'?lv+1:lv]}の名前`; w.appendChild(inp);
-    const go=()=>treeName(treeAct,inp.value); inp.onkeydown=e=>{ if(e.key==='Enter'&&!e.isComposing){ e.preventDefault(); go(); } };
-    bt('やめる',()=>{ treeAct=''; renderTree(); }); bt('✓ 決定',go,false,'pri'); setTimeout(()=>inp.focus(),30); return w;
-  }
-  const act=x=>()=>{ treeAct=x; renderTree(); };
-  if(lv<3) bt(`＋ 下に${T_NAME[lv+1]}`,act('kid')); bt(`＋ 同じ段に${T_NAME[lv]}`,act('sib')); bt('名前を直す',act('ren'));
-  bt('▲',()=>treeMove(-1),a.i===0); bt('▼',()=>treeMove(1),a.i===a.l.length-1); bt('🗑 消す',treeDel,treeKs().length===1&&lv===0,'danger'); return w;
+async function treeDel(key){
+  const a=treeAt(key); treeEdit=null; if(!a){ renderTree(); return; } const n=treeCount(a.n.c||[]);
+  if(n&&!await askConfirm(`「${a.n.n}」と、その下の分類${n}個を消しますか？（「↶ 戻る」で元に戻せます）`,'消す')){ renderTree(); return; }
+  treeDo(()=>{ a.l.splice(a.i,1); if(!a.l.length&&a.up) delete a.up.c; }); toast('消しました（「↶ 戻る」で元に戻せます）',1800);
 }
 function renderTree(){
-  const box=$('#treeList'), c=boardCls(), here=c?[c.k,...c.w.filter(Boolean)].join('\n'):''; box.innerHTML='';
-  $('#treeTtl').textContent=treeEd?'ツリーを直す':'ツリーから選ぶ'; $('#treeEdit').textContent=treeEd?'✓ 終わる':'✏️ 直す'; $('#treeEdit').classList.toggle('on',treeEd); $('#treeUndo').hidden=!treeEd||!treeHist.length;
-  $('#treeHint').textContent=treeEd?'直したい分類を押すと、下にボタンが出ます。':'▶を押すと開きます。途中の分類で止めるときは「ここ」。';
-  const row=(n,path)=>{
-    const key=path.join('\n'), lv=path.length-1, kids=(n.c||[]).length, open=treeOpen.has(key), sel=treeEd&&treeSel===key, el=document.createElement('div'); el.className=`trw${!treeEd&&key===here?' cur':''}${sel?' sel':''}`; el.style.marginLeft=lv*16+'px';
-    const b=document.createElement('button'); b.className='nm'; b.innerHTML=`<i>${kids?(open?'▼':'▶'):''}</i><em class="bd k${lv}" style="font-style:normal">${T_KIND[lv]}</em><span></span>`; b.querySelector('span').textContent=n.n;
-    const pick=()=>{ closeModal('mTree'); treePick(path); }, tog=()=>{ open?treeOpen.delete(key):treeOpen.add(key); };
-    b.onclick=treeEd?()=>{ if(sel||!open) tog(); treeSel=key; treeAct=''; renderTree(); } : kids?()=>{ tog(); renderTree(); } : pick; el.appendChild(b);
-    if(kids&&!treeEd){ const h=document.createElement('button'); h.className='here'; h.textContent='ここ'; h.setAttribute('aria-label',n.n+'を選ぶ'); h.onclick=pick; el.appendChild(h); }
-    box.appendChild(el); if(sel) box.appendChild(treeActs(key,lv));
-    if(kids&&open) n.c.forEach(x=>row(x,[...path,x.n]));
+  const box=$('#treeList'), sh=$('#mTree .sheet'), top=sh.scrollTop, c=boardCls(), here=c?[c.k,...c.w.filter(Boolean)].join('\n'):''; box.innerHTML='';
+  $('#treeUndo').hidden=!treeHist.length; let focus=null;
+  const input=(el,lv,key,mode,val)=>{
+    const inp=document.createElement('input'); inp.type='text'; inp.className='trin'; inp.value=val; inp.placeholder=mode==='kid'?`${T_NAME[lv]}の名前`:''; el.appendChild(inp); focus=inp;
+    inp.onkeydown=e=>{ if(e.key==='Enter'&&!e.isComposing){ e.preventDefault(); treeCommit(inp.value); } if(e.key==='Escape'){ treeEdit=null; renderTree(); } };
+    const cur=treeEdit; inp.onblur=()=>setTimeout(()=>{ if(treeEdit===cur) treeCommit(inp.value,true); },150);
+    if(mode==='ren'){ const d=document.createElement('button'); d.className='ad del'; d.textContent='🗑'; d.setAttribute('aria-label','消す'); d.onpointerdown=e=>e.preventDefault(); d.onclick=()=>treeDel(key); el.appendChild(d); }
   };
-  TREE.t.forEach(d=>{ if(TREE.t.length>1) box.insertAdjacentHTML('beforeend',`<div class="trh">${esc(d.n)}</div>`); (d.c||[]).forEach(k=>row(k,[k.n])); });
+  const mkRow=(lv,key,par)=>{ const el=document.createElement('div'); el.className='trw'; el.dataset.k=key; el.dataset.p=par; el.style.paddingLeft=(4+lv*16)+'px'; return el; };
+  const row=(n,path,par)=>{
+    const key=path.join('\n'), lv=path.length-1, kids=(n.c||[]).length, open=treeOpen.has(key), ren=treeEdit&&treeEdit.mode==='ren'&&treeEdit.key===key, kid=treeEdit&&treeEdit.mode==='kid'&&treeEdit.key===key, el=mkRow(lv,key,par);
+    if(key===here) el.classList.add('cur'); el.innerHTML=`<i class="cv">${kids?(open?'▼':'▶'):''}</i><em class="bd k${lv}">${T_KIND[lv]}</em>`;
+    if(ren) input(el,lv,key,'ren',n.n);
+    else {
+      const s=document.createElement('span'); s.className='tx'; s.textContent=n.n; el.appendChild(s); el.tabIndex=0; el.setAttribute('role','button');
+      if(figsAt(path).length){ const g=document.createElement('small'); g.textContent='📐'; el.appendChild(g); }
+      if(lv<3){ const b=document.createElement('button'); b.className='ad'; b.textContent='＋'; b.setAttribute('aria-label',`${n.n}の下に${T_NAME[lv+1]}を追加`); el.appendChild(b); }
+    }
+    box.appendChild(el);
+    if(open&&kids) n.c.forEach(x=>row(x,[...path,x.n],key));
+    if(kid){ const e2=mkRow(lv+1,'',''); e2.innerHTML=`<i class="cv"></i><em class="bd k${lv+1}">${T_KIND[lv+1]}</em>`; input(e2,lv+1,key,'kid',''); box.appendChild(e2); }
+  };
+  TREE.t.forEach((d,i)=>{ if(TREE.t.length>1) box.insertAdjacentHTML('beforeend',`<div class="trh">${esc(d.n)}</div>`); (d.c||[]).forEach(k=>row(k,[k.n],'#'+i)); });
+  // 選んだ分類に出来形の図があれば、すぐ選べるように下に出す
+  const fb=$('#treeFigs'), fl=c?figsAt([c.k,...c.w.filter(Boolean)]):[]; fb.innerHTML=''; fl.forEach(f=>{ const b=document.createElement('button'); b.className='btn'+(figUsing()===f.id?' pri':''); b.textContent='📐 '+(f.name||'図'); b.onclick=()=>openFigSet(f.id); fb.appendChild(b); });
+  sh.scrollTop=top; if(focus){ focus.focus(); if(focus.value) focus.select(); }
 }
+// 押す＝選ぶ（中があれば開く）／2回押す＝名前を直す／▶＝開くだけ／＋＝下に追加
+let treeTap={k:'',t:0};
+$('#treeList').addEventListener('click',e=>{
+  if(treeDrag.skip){ treeDrag.skip=false; return; } const el=e.target.closest('.trw'); if(!el||!el.dataset.k||e.target.closest('.trin,.del')) return;
+  const key=el.dataset.k, path=key.split('\n'), a=treeAt(key); if(!a) return; const kids=(a.n.c||[]).length, tog=()=>{ treeOpen.has(key)?treeOpen.delete(key):treeOpen.add(key); };
+  if(e.target.closest('.ad')){ treeOpen.add(key); treeEdit={key,mode:'kid'}; renderTree(); return; }
+  if(e.target.closest('.cv')&&kids){ tog(); renderTree(); return; }
+  const now=Date.now(), dbl=treeTap.k===key&&now-treeTap.t<420; treeTap={k:key,t:now};
+  if(dbl){ if(path.length===1){ toast('写真区分の名前は決まっているので変えられません',1800); return; } treeTap.k=''; treeEdit={key,mode:'ren'}; renderTree(); return; }
+  const c=boardCls(), was=c&&[c.k,...c.w.filter(Boolean)].join('\n')===key; if(kids) was?tog():treeOpen.add(key);
+  if(!was){ treePick(path); const n=boardCls(); if(n&&kids){ let k=n.k; treeOpen.add(k); n.w.filter(Boolean).forEach(s=>{ k+='\n'+s; treeOpen.add(k); }); } } renderTree();
+});
+$('#treeList').addEventListener('keydown',e=>{ if(e.key==='Enter'&&e.target.classList.contains('trw')) e.target.click(); });
+$('#treeList').addEventListener('contextmenu',e=>e.preventDefault());
+// 長押し＝同じ段の中で上下に動かす
+const treeDrag={on:false,skip:false};
+(function(){
+  const box=$('#treeList'), sh=$('#mTree .sheet'); let p=null, auto=0;
+  const sibs=()=>[...box.children].filter(x=>x.dataset.p===p.par&&x.dataset.k);
+  const place=y=>{
+    p.y=y; const el=p.el; el.style.transform=''; const h=el.offsetHeight, mid=y-p.off+h/2, others=sibs().filter(x=>x!==el);
+    const idx=others.filter(x=>{ const r=x.getBoundingClientRect(); return r.top+r.height/2<mid; }).length, now=sibs().indexOf(el);
+    if(idx!==now){ if(idx<others.length) box.insertBefore(el,others[idx]); else others[others.length-1].after(el); }
+    el.style.transform=`translateY(${y-p.off-el.getBoundingClientRect().top}px)`;
+  };
+  const start=()=>{
+    const a=treeAt(p.key); if(!a||a.l.length<2||treeEdit){ p=null; return; }
+    treeDrag.on=true; p.open=new Set(treeOpen); const top0=p.el.getBoundingClientRect().top, pre=p.key.split('\n').slice(0,-1).join('\n');
+    a.l.forEach(n=>treeOpen.delete((pre?pre+'\n':'')+n.n)); renderTree(); // 動かす間は、同じ段の中身を閉じておく
+    p.el=[...box.children].find(x=>x.dataset.k===p.key); p.off=p.y-top0; sh.scrollTop+=p.el.getBoundingClientRect().top-top0; p.el.classList.add('drag'); navigator.vibrate?.(15); place(p.y);
+    auto=setInterval(()=>{ const r=sh.getBoundingClientRect(), d=p.y<r.top+90?-7:p.y>r.bottom-130?7:0; if(d){ sh.scrollTop+=d; place(p.y); } },16);
+  };
+  const end=()=>{
+    if(!p) return; clearTimeout(p.timer); if(!treeDrag.on){ p=null; return; }
+    clearInterval(auto); treeDrag.on=false; treeDrag.skip=true; setTimeout(()=>treeDrag.skip=false,60);
+    const names=sibs().map(x=>x.dataset.k.split('\n').pop()), a=treeAt(p.key); treeOpen=p.open; p=null;
+    const nl=names.map(n=>a.l.find(x=>x.n===n)); if(nl.every((x,i)=>x===a.l[i])||nl.some(x=>!x)||nl.length!==a.l.length){ renderTree(); return; }
+    treeDo(()=>a.l.splice(0,a.l.length,...nl));
+  };
+  box.addEventListener('pointerdown',e=>{ const el=e.target.closest('.trw'); if(!e.isPrimary||!el||!el.dataset.k||e.target.closest('.ad,.trin')) return; p={el,key:el.dataset.k,par:el.dataset.p,y:e.clientY,x0:e.clientX,y0:e.clientY}; p.timer=setTimeout(start,350); });
+  window.addEventListener('pointermove',e=>{ if(!p) return; if(treeDrag.on){ place(e.clientY); return; } if(Math.hypot(e.clientX-p.x0,e.clientY-p.y0)>8){ clearTimeout(p.timer); p=null; } });
+  ['pointerup','pointercancel'].forEach(n=>window.addEventListener(n,end));
+  box.addEventListener('touchmove',e=>{ if(treeDrag.on) e.preventDefault(); },{passive:false}); // 動かしている間は画面をスクロールさせない
+})();
+$('#treeGo').onclick=()=>goShoot();
+function goShoot(){ ['mTree','mFig','mFigSet','mMenu'].forEach(closeModal); if($('#mEdit').classList.contains('on')) closeEditMode(); if(curView!=='shoot') show('shoot'); }
+
+/* ===================== 出来形の図と表 =====================
+   図1枚＝{id,pj,name,path:[区分,工種,種別,細別],img,unit:'mm'|'m',lo,hi:規格値(mm),sha:社内規格の割合,pts:[{a:測定箇所,b:設計値,c:実測値}],on:[黒板に出す測点]}
+   黒板には、絵の欄（fig＝図）と表の欄（fig＝図、行のpt＝測点の番号）として入る */
+const FDB={ db:null,
+  open(){ return this.db?Promise.resolve(this.db):new Promise((res,rej)=>{ const r=indexedDB.open('kantan-koji-figs',1); r.onupgradeneeded=()=>r.result.createObjectStore('figs',{keyPath:'id'}).createIndex('pj','pj'); r.onsuccess=()=>res(this.db=r.result); r.onerror=()=>rej(r.error); }); },
+  async run(mode,fn){ const db=await this.open(); return new Promise((res,rej)=>{ const t=db.transaction('figs',mode), q=fn(t.objectStore('figs')); t.oncomplete=()=>res(q.result); t.onerror=t.onabort=()=>rej(t.error); }); },
+  byPj(pj){ return this.run('readonly',s=>s.index('pj').getAll(pj)); }, put(f){ return this.run('readwrite',s=>s.put(f)); }, del(id){ return this.run('readwrite',s=>s.delete(id)); } };
+let FIGS=[]; const FIGIMG=new Map();
+function figSave(f){ return FDB.put(JSON.parse(JSON.stringify(f))).catch(e=>{ console.error(e); toast('図を保存できませんでした',2500); }); }
+function figLoad(id,src){ return new Promise(res=>{ if(!src){ res(); return; } const im=new Image(); im.onload=()=>{ FIGIMG.set(id,im); res(); }; im.onerror=()=>res(); im.src=src; }); }
+async function figsLoad(){ FIGS=[]; try{ FIGS=curPj?(await FDB.byPj(curPj)).sort((a,b)=>(a.ts||0)-(b.ts||0)):[]; }catch(e){ console.error(e); } await Promise.all(FIGS.map(f=>figLoad(f.id,f.img))); }
+const figUsing=()=>{ const b=board.blocks.find(b=>b.fig); return b?b.fig:''; };
+const figsAt=path=>FIGS.filter(f=>f.path&&f.path.length===path.length&&f.path.every((s,i)=>tN(s)===tN(path[i])));
+const figK=f=>f.unit==='m'?1000:1;
+// 規格値の判定：''＝よい／sha＝社内規格を超えた／out＝規格値を外れた
+function figJudge(f,p){ const n=v=>parseFloat(String(v??'').normalize('NFKC').replace(/,/g,'')), b=n(p.b), c=n(p.c); if(isNaN(b)||isNaN(c)) return ''; const d=Math.round((c-b)*figK(f)*1000)/1000, lo=n(f.lo), hi=n(f.hi);
+  if((!isNaN(lo)&&d<lo)||(!isNaN(hi)&&d>hi)) return 'out'; const s=f.sha; return s&&((!isNaN(lo)&&d<lo*s)||(!isNaN(hi)&&d>hi*s))?'sha':''; }
+const figHead=f=>['測定箇所',`設計値(${f.unit})`,`実測値(${f.unit})`,'差(mm)'];
+const figRows=(f,on)=>on.filter(i=>f.pts[i]).map(i=>({a:f.pts[i].a,b:f.pts[i].b,c:f.pts[i].c||'',pt:i}));
+// 図と表を黒板に入れる（前の絵・表・説明文は、はずしたときに戻す）
+function figUse(f,on){
+  const att=b=>b.t==='sketch'||b.t==='table', mb0=board.blocks.find(b=>b.t==='main');
+  if(!figUsing()) board.figPrev={blocks:JSON.parse(JSON.stringify(board.blocks.filter(att))),main:mb0?mb0.text||'':null,state:board.state||''};
+  const old=FIGS.find(x=>x.id===figUsing()), txt=x=>x?`${x.name}測定`:''; board.blocks=board.blocks.filter(b=>!att(b)); let mb=board.blocks.find(b=>b.t==='main'); if(!mb){ mb={t:'main',text:'',date:true}; board.blocks.push(mb); }
+  if(!tN(mb.text)||tState(mb.text)||mb.text===txt(old)) mb.text=txt(f); board.state='';
+  board.blocks.push({t:'sketch',shapes:[],fig:f.id},{t:'table',fig:f.id,k:figK(f),head:figHead(f),rows:figRows(f,on),diff:true}); board.blocks=normalizeBlocks(board.blocks);
+  if(f.path&&f.path.length){ board.kubun=kubunFit(f.path[0]); T_KEYS.forEach((k,i)=>board.values[k]=f.path[i+1]||''); }
+  f.on=on; figSave(f); figDone();
+}
+function figOff(quiet){
+  if(!figUsing()) return; const pv=board.figPrev||{blocks:[]}, f=FIGS.find(x=>x.id===figUsing()); board.blocks=normalizeBlocks([...board.blocks.filter(b=>!b.fig),...pv.blocks]);
+  const mb=board.blocks.find(b=>b.t==='main'); if(mb&&f&&mb.text===`${f.name}測定`&&pv.main!=null){ mb.text=pv.main; board.state=pv.state||''; } delete board.figPrev; figDone(); if(!quiet) toast('図と表をはずしました',1200);
+}
+function figDone(){ ED.sel=-1; ED.cell=null; saveBoard(); if($('#mEdit').classList.contains('on')) renderEdit(); renderShootInfo(); }
+// 図の内容を直したら黒板の表に、黒板の表に打ったら図に反映する
+function figToBoard(f){ const tb=board.blocks.find(b=>b.t==='table'&&b.fig===f.id); if(!tb) return; tb.k=figK(f); tb.head=figHead(f); tb.rows=figRows(f,tb.rows.map(r=>r.pt)); saveBoard(); if($('#mEdit').classList.contains('on')) renderEdit(); renderShootInfo(); }
+function figFromBoard(){ if(ED.photo) return; const tb=board.blocks.find(b=>b.t==='table'&&b.fig), f=tb&&FIGS.find(x=>x.id===tb.fig); if(!f) return; let ch=false; tb.rows.forEach(r=>{ const p=f.pts[r.pt]; if(p) ['a','b','c'].forEach(k=>{ if((p[k]||'')!==(r[k]||'')){ p[k]=r[k]||''; ch=true; } }); }); if(ch) figSave(f); }
+function figCheck(){ const tb=board.blocks.find(b=>b.t==='table'&&b.fig), f=tb&&FIGS.find(x=>x.id===tb.fig); if(!f) return; const bad=tb.rows.map(r=>[r,figJudge(f,r)]).find(x=>x[1]); if(bad) toast(bad[1]==='out'?`⚠ ${bad[0].a} が規格値を外れています`:`${bad[0].a} が社内規格値を超えています`,2600); }
+// 撮った写真には図も入れておく（あとで図を消したり変えたりしても、黒板を直せるように）
+function figSnap(snap){ const s=snap.blocks.find(b=>b.t==='sketch'&&b.fig), im=s&&FIGIMG.get(s.fig); if(im) snap.figImg=im.src; delete snap.figPrev; return snap; }
+/* --- 図の一覧 --- */
+function openFigs(){ commitInline(); closeDrop(); renderFigs(); openModal('mFig'); }
+function renderFigs(){
+  const box=$('#figList'), c=boardCls(), here=c?[c.k,...c.w.filter(Boolean)]:[], at=new Set(figsAt(here).map(f=>f.id)); box.innerHTML='';
+  if(!FIGS.length) box.innerHTML='<p class="muted">まだ図がありません。下の「＋ 図を追加」で、図の写真や画像を選んでください。</p>';
+  [...FIGS].sort((a,b)=>at.has(b.id)-at.has(a.id)).forEach(f=>{
+    const b=document.createElement('button'); b.className='figrow'+(figUsing()===f.id?' on':''); b.innerHTML='<img alt=""><span><b></b><small></small></span>'; b.querySelector('img').src=f.img; b.querySelector('b').textContent=f.name||'（名前なし）';
+    const dn=f.pts.filter(p=>tN(p.c)).length; b.querySelector('small').textContent=`${(f.path||[]).slice(-1)[0]||'分類なし'}・測点${f.pts.length}${dn?`（実測 ${dn}）`:''}${figUsing()===f.id?'・黒板に表示中':''}`; b.onclick=()=>openFigSet(f.id); box.appendChild(b); });
+}
+let figCur=null, figOn=new Set(), figNewFor=null;
+function openFigSet(id){
+  const f=FIGS.find(x=>x.id===id); if(!f) return; figCur=f; const tb=board.blocks.find(b=>b.t==='table'&&b.fig===id);
+  figOn=new Set(tb?tb.rows.map(r=>r.pt):(f.on&&f.on.length?f.on:[0]).filter(i=>f.pts[i])); renderFigSet(); openModal('mFigSet'); $('#mFigSet .sheet').scrollTop=0;
+}
+function renderFigSet(){
+  const f=figCur; $('#fgName').value=f.name; $('#fgImg').src=f.img; $('#fgPath').textContent=(f.path||[]).join(' ＞ ')||'分類なし'; $('#fgUnit').value=f.unit; $('#fgLo').value=f.lo||''; $('#fgHi').value=f.hi||'';
+  const box=$('#fgPts'); box.innerHTML=`<div class="fgp hd2"><span>黒板</span><span>測定箇所</span><span>設計値</span><span>実測値</span><span>差</span><span></span></div>`;
+  f.pts.forEach((p,i)=>{
+    const r=document.createElement('div'); r.className='fgp'; r.innerHTML=`<input type="checkbox" aria-label="黒板に出す"><input type="text" class="a" aria-label="測定箇所"><input type="text" inputmode="decimal" class="b" aria-label="設計値"><input type="text" inputmode="decimal" class="c" aria-label="実測値"><b class="df"></b><button class="ad del" aria-label="測点を消す">✕</button>`;
+    const ck=r.querySelector('[type=checkbox]'), df=r.querySelector('.df'), upd=()=>{ df.textContent=calcDiff(p.b,p.c,figK(f)); df.className='df '+figJudge(f,p); };
+    ck.checked=figOn.has(i); ck.onchange=()=>{ if(ck.checked&&figOn.size>=6){ ck.checked=false; toast('黒板に出せるのは6か所までです',1600); return; } ck.checked?figOn.add(i):figOn.delete(i); figLive(); };
+    ['a','b','c'].forEach(k=>{ const n=r.querySelector('.'+k); n.value=p[k]||''; n.oninput=()=>{ p[k]=n.value; upd(); figSave(f); figToBoard(f); }; });
+    r.querySelector('.del').onclick=async()=>{ if((tN(p.a)||tN(p.b))&&!await askConfirm(`測点「${p.a||p.b}」を消しますか？`,'消す')) return; f.pts.splice(i,1); figOn=new Set([...figOn].filter(x=>x!==i).map(x=>x>i?x-1:x)); figSave(f); figLive(); renderFigSet(); };
+    upd(); box.appendChild(r);
+  });
+  figBtn();
+}
+const figOnList=()=>[...figOn].sort((a,b)=>a-b);
+function figLive(){ const f=figCur, tb=board.blocks.find(b=>b.t==='table'&&b.fig===f.id); f.on=figOnList(); figSave(f); if(tb){ tb.rows=figRows(f,f.on); saveBoard(); if($('#mEdit').classList.contains('on')) renderEdit(); renderShootInfo(); } figBtn(); }
+function figBtn(){ const on=figUsing()===figCur.id; $('#fgUse').textContent=on?'📷 撮影':`📐 黒板に入れる（測点${figOn.size}か所）`; $('#fgOff').hidden=!on; }
+$('#fgUse').onclick=()=>{ if(figUsing()!==figCur.id){ figUse(figCur,figOnList()); toast('図と表を黒板に入れました',1400); if($('#mEdit').classList.contains('on')){ ['mFigSet','mFig','mTree'].forEach(closeModal); return; } } goShoot(); };
+$('#fgOff').onclick=()=>{ figOff(); figBtn(); renderFigs(); };
+$('#fgName').oninput=e=>{ const f=figCur, mb=board.blocks.find(b=>b.t==='main'), same=figUsing()===f.id&&mb&&mb.text===`${f.name}測定`; f.name=e.target.value.trim(); if(same){ mb.text=`${f.name}測定`; saveBoard(); } figSave(f); figToBoard(f); renderFigs(); };
+$('#fgUnit').onchange=e=>{ figCur.unit=e.target.value; figSave(figCur); figToBoard(figCur); renderFigSet(); };
+[['#fgLo','lo'],['#fgHi','hi']].forEach(([id,k])=>$(id).oninput=e=>{ figCur[k]=e.target.value; figSave(figCur); $$('#fgPts .fgp:not(.hd2)').forEach((r,i)=>r.querySelector('.df').className='df '+figJudge(figCur,figCur.pts[i])); });
+$('#fgAdd').onclick=()=>{ figCur.pts.push({a:'',b:'',c:''}); figSave(figCur); renderFigSet(); $$('#fgPts .a').pop()?.focus(); };
+$('#fgHere').onclick=()=>{ const c=boardCls(); figCur.path=c?[c.k,...c.w.filter(Boolean)]:[board.kubun,...T_KEYS.map(k=>board.values[k]).filter(Boolean)]; figSave(figCur); renderFigSet(); renderFigs(); toast('今の黒板と同じ分類にしました',1400); };
+$('#fgDel').onclick=async()=>{ const f=figCur; if(!await askConfirm(`図「${f.name||'名前なし'}」を消しますか？（撮った写真はそのまま残ります）`,'消す')) return; if(figUsing()===f.id) figOff(true); await FDB.del(f.id).catch(()=>{}); FIGS=FIGS.filter(x=>x!==f); FIGIMG.delete(f.id); closeModal('mFigSet'); renderFigs(); if(TREE&&$('#mTree').classList.contains('on')) renderTree(); toast('図を消しました',1200); };
+$('#figAdd').onclick=()=>{ figNewFor=null; $('#figFile').click(); }; $('#fgImgCh').onclick=()=>{ figNewFor=figCur; $('#figFile').click(); };
+$('#figFile').addEventListener('change',async e=>{
+  const file=e.target.files[0]; e.target.value=''; if(!file) return;
+  try{
+    const url=URL.createObjectURL(file), im=new Image(); await new Promise((res,rej)=>{ im.onload=res; im.onerror=rej; im.src=url; });
+    const s=Math.min(1,1100/Math.max(im.naturalWidth,im.naturalHeight)), c=document.createElement('canvas'); c.width=Math.round(im.naturalWidth*s); c.height=Math.round(im.naturalHeight*s); const x=c.getContext('2d'); x.fillStyle='#fff'; x.fillRect(0,0,c.width,c.height); x.imageSmoothingQuality='high'; x.drawImage(im,0,0,c.width,c.height); URL.revokeObjectURL(url);
+    let src=c.toDataURL('image/png'); if(src.length>400000) src=c.toDataURL('image/jpeg',0.88);
+    let f=figNewFor; if(f) f.img=src; else { const k=boardCls(); f={id:uid(),pj:curPj,ts:Date.now(),name:'',path:k?[k.k,...k.w.filter(Boolean)]:[board.kubun,...T_KEYS.map(k=>board.values[k]).filter(Boolean)],img:src,unit:'mm',lo:'',hi:'',pts:[{a:'',b:'',c:''}],on:[0]}; FIGS.push(f); }
+    await figLoad(f.id,src); await figSave(f); renderFigs(); openFigSet(f.id); if(!figNewFor) $('#fgName').focus(); renderShootInfo(); if($('#mEdit').classList.contains('on')) renderEdit();
+  }catch(err){ console.error(err); toast('この画像は開けませんでした。写真やスクリーンショットを選んでください',3000); }
+});
 const treeCount=t=>t.reduce((s,n)=>s+1+treeCount(n.c||[]),0);
 // 読み込み（「写管屋ツリー書き出し」が作ったファイル）
 function treeClean(l,d=0){ return (Array.isArray(l)?l:[]).filter(n=>n&&typeof n.n==='string'&&n.n.trim()).map(n=>{ const c=d<4?treeClean(n.c,d+1):[]; return c.length?{n:n.n.trim(),c}:{n:n.n.trim()}; }); }
 function treeSet(it,at){
   TREE={name:it.name||'',at:at||'',t:treeClean(it.tree)}; LS.set('tree_'+curPj,TREE);
-  board.kubun=kubunFit(board.kubun); saveBoard(); renderSet(); toast(`「${proj().name}」にツリーを入れました。黒板編集の上の🌲から選べます`,3200);
+  board.kubun=kubunFit(board.kubun); saveBoard(); renderSet();
 }
 // いくつかの中から1つ選んでもらう（閉じたら null）
 function treeAsk(ttl,msg,items){
@@ -1076,8 +1248,8 @@ function treeAsk(ttl,msg,items){
 }
 async function treeImport(file){
   let j=null; try{ j=JSON.parse((await file.text()).replace(/^\uFEFF/,'')); }catch(e){}
-  const list=j&&j.type==='shakanya-tree'&&Array.isArray(j.list)?j.list.filter(x=>treeClean(x.tree).length):[];
-  if(!list.length){ toast('写管屋のツリーのファイルではないようです',2600); return; }
+  const list=j&&j.type==='shakanya-tree'&&Array.isArray(j.list)?j.list.filter(x=>treeClean(x.tree).length||(x.figs||[]).length):[];
+  if(!list.length){ toast('工事データのファイルではないようです',2600); return; }
   let x=list[0]; if(list.length>1){ const i=await treeAsk('どの工事のツリー？','読み込むツリーを選んでください。',list.map(x=>({t:x.name,s:`分類${treeCount(treeClean(x.tree))}個${x.no?'・'+x.no:''}`}))); if(i===null) return; x=list[i]; }
   // 入れる先：同じ名前の工事があればそこへ。なければ選んでもらう
   const same=p=>p.name&&tN(p.name).toLowerCase()===tN(x.name).toLowerCase(); let to=same(proj())?proj():projects.find(same);
@@ -1086,8 +1258,13 @@ async function treeImport(file){
     if(i===null) return; if(i<l.length) to=l[i]; else { to={id:uid(),name:x.name,sekou:proj().sekou||DEFAULT_SEKOU,hacchu:'',daibunrui:'工事'}; projects.push(to); }
   }
   if(to.id!==curPj||!projects.some(p=>p.id===curPj)){ curPj=to.id; saveProjects(); await switchProject(); } else saveProjects();
-  if(TREE&&TREE.ed&&!await askConfirm('この工事のツリーは、アプリで直してあります。読み込むと、直した内容は消えます。','読み込む')) { renderSet(); return; }
-  treeSet(x,j.at);
+  let doTree=treeClean(x.tree).length>0; const figs=(x.figs||[]).filter(f=>f&&f.id&&/^data:image\/(png|jpeg);base64,/.test(f.img||'')&&Array.isArray(f.pts));
+  if(doTree&&TREE&&TREE.ed) doTree=await askConfirm(`この工事のツリーは、アプリで直してあります。ツリーも読み込み直すと、直した内容は消えます。${figs.length?'「やめる」を押すと、出来形の図だけ入れます。':''}`,'読み込み直す');
+  let n=0; for(const g of figs){ // 同じ図があれば入れ替える（打った実測値は残す）
+    const old=FIGS.find(f=>f.id===g.id), s=v=>String(v??''), f={id:s(g.id),pj:curPj,ts:old?old.ts:Date.now()+n,name:s(g.name),path:(g.path||[]).map(s),img:g.img,unit:g.unit==='m'?'m':'mm',lo:s(g.lo),hi:s(g.hi),sha:+g.sha||0,on:old?old.on:[0],pts:g.pts.map(p=>({a:s(p.a),b:s(p.b),c:s(p.c)||((old&&old.pts.find(q=>tN(q.a)===tN(p.a)))||{}).c||''}))};
+    await figLoad(f.id,f.img); await figSave(f); FIGS=[...FIGS.filter(o=>o.id!==f.id),f]; n++; }
+  if(doTree) treeSet(x,j.at); else renderSet();
+  toast(`「${proj().name}」に、${[doTree?'ツリー':'',n?`出来形の図${n}枚`:''].filter(Boolean).join('と')||'何も'}${doTree||n?'を入れました':'入れませんでした'}`,3200);
 }
 function applyPattern(p){
   Object.assign(board,{pname:p.name,blocks:normalizeBlocks(JSON.parse(JSON.stringify(p.blocks))),kubun:p.kubun||'施工状況写真',state:p.state||'',small:!!p.small,none:!!p.none,narrow:!!p.narrow,title:''});
@@ -1142,9 +1319,10 @@ function layout(b,W,H,d){
   const D=designOf(b);
   const L=Math.max(W,H);
   const fac=b.small?0.62:(b.narrow?0.58:1);        // 豆黒板・縦長は幅を細くする
-  const bw=b.bwPx||Math.min(b.size*L*fac, W*0.96);
+  const fig=!b.small&&!b.narrow&&b.blocks.some(x=>x.fig&&!x.hide); // 出来形の図が入っているときは、図の文字が読めるように大きめの黒板にする
+  const bw=b.bwPx||Math.min(b.size*L*fac*(fig?1.55:1), W*0.96);
   const base=bw/fac;                                 // 文字の大きさは標準の黒板と同じにする
-  const rh=base*(b.small?0.093:0.072);               // 1行の高さ（枠は低めにして中央の欄を広く）
+  const rh=base*(b.small?0.093:fig?0.056:0.072);               // 1行の高さ（枠は低めにして中央の欄を広く）
   const fr = D.frame==='wood' ? base*0.035 : D.frame==='silver' ? base*0.02 : 0;
   const sh = D.stripe ? rh*0.38 : 0;
   // 行（項目）
@@ -1159,8 +1337,8 @@ function layout(b,W,H,d){
     if(bl.t==='main') return {t:'main',bi,text:bl.text||'',date:bl.date!==false,tachi:!!bl.tachi,h:0,fs:bl.fs||1,al:bl.al||'center',ind:bl.ind||0};
     if((bl.t==='table'||bl.t==='sketch')&&bl.hide) return null; // 非表示にした絵・表
     const pos=bl.pos==='left'||bl.pos==='right'?bl.pos:'below', sz=bl.sz||attSzDef(pos);
-    if(bl.t==='table') return {t:'table',bi,head:bl.head||['','',''],rows:bl.rows||[],diff:!!bl.diff,h:0,fs:bl.fs||1,pos,sz};
-    if(bl.t==='sketch') return {t:'sketch',bi,shapes:bl.shapes||[],h:0,pos,sz};
+    if(bl.t==='table') return {t:'table',bi,head:bl.head||['','',''],rows:bl.rows||[],diff:!!bl.diff,k:bl.k,fig:bl.fig,h:0,fs:bl.fs||1,pos,sz};
+    if(bl.t==='sketch') return {t:'sketch',bi,shapes:bl.shapes||[],fig:bl.fig,h:0,pos,sz};
     return null;
   }).filter(Boolean);
   // 発注者と施工者の欄は同じ高さにそろえる（2つ合わせた高さは変えない）
@@ -1170,7 +1348,7 @@ function layout(b,W,H,d){
   const rowsH=items.filter(i=>i.t==='row').reduce((s,i)=>s+i.h,0);
   const mids=items.filter(i=>i.t!=='row');
   if(mids.length){
-    const target=bw*(b.small?0.62:b.narrow?1.5:0.76);
+    const target=bw*(b.small?0.62:b.narrow?1.5:fig?0.86:0.76);
     const midH=Math.max(rh*2.6, target-rowsH-fr*2-sh), iw=bw-fr*2;
     // 絵・表は「左横」「右横」「下」に置ける。大きさ（sz）は左右なら幅、下なら高さの割合
     const mn=mids.find(i=>i.t==='main'), att=mids.filter(i=>i.t!=='main');
@@ -1185,7 +1363,12 @@ function layout(b,W,H,d){
     let bandH=0;
     if(Bc.length){
       bandH = mn ? clamp(midH*Math.max(...Bc.map(a=>a.sz)), Math.min(rh*1.4,midH*0.5), Math.max(midH*0.5,midH-rh*1.05)) : midH;
-      if(b.narrow) Bc.forEach((a,i)=>Object.assign(a,{mx:wL,my:midH-bandH+bandH*i/Bc.length,mw:cw,mh:bandH/Bc.length})); // 縦長の黒板は上下に並べる
+      const fs=Bc.find(a=>a.t==='sketch'&&a.fig), ft=Bc.find(a=>a.t==='table'&&a.fig);
+      if(fig&&fs&&ft){ // 出来形：上に図、下に表（表は行の数に合わせた高さ）
+        bandH=midH-(mn?rh*1.1:0); const th=Math.min(bandH*0.6,rh*1.05*(1+ft.rows.length)*ft.sz/0.7);
+        Object.assign(fs,{mx:wL,my:midH-bandH,mw:cw,mh:bandH-th}); Object.assign(ft,{mx:wL,my:midH-th,mw:cw,mh:th});
+      }
+      else if(b.narrow) Bc.forEach((a,i)=>Object.assign(a,{mx:wL,my:midH-bandH+bandH*i/Bc.length,mw:cw,mh:bandH/Bc.length})); // 縦長の黒板は上下に並べる
       else Bc.forEach((a,i)=>Object.assign(a,{mx:wL+cw*i/Bc.length,my:midH-bandH,mw:cw/Bc.length,mh:bandH}));
     }
     if(mn) Object.assign(mn,{mx:wL,my:0,mw:cw,mh:midH-bandH,compact:(midH-bandH)<rh*1.9});
@@ -1298,10 +1481,10 @@ function drawBoard(ctx,b,W,H,d){
   };
   // 中央の欄（説明文・絵・表）は、layoutで決めた枠（mx,my,mw,mh）の中に描く
   const drawTable=(it,x0,y0,tw,h)=>{
-    const n=it.diff?4:3, ws=it.diff?[0.31,0.23,0.23,0.23]:[0.4,0.3,0.3], cw=ws.map(v=>v*tw), th=h/(1+it.rows.length);
+    const n=it.diff?4:3, ws=it.fig?[0.4,0.21,0.21,0.18]:it.diff?[0.31,0.23,0.23,0.23]:[0.4,0.3,0.3], cw=ws.map(v=>v*tw), th=h/(1+it.rows.length);
     ctx.lineWidth=thin; ctx.strokeStyle=D.line;
     let y=y0;
-    [it.head.slice(0,n), ...it.rows.map(r=>it.diff?[r.a,r.b,r.c,calcDiff(r.b,r.c)]:[r.a,r.b,r.c])].forEach((r,i)=>{
+    [it.head.slice(0,n), ...it.rows.map(r=>it.diff?[r.a,r.b,r.c,calcDiff(r.b,r.c,it.k)]:[r.a,r.b,r.c])].forEach((r,i)=>{
       if(i>0) ln(x0,y,x0+tw,y); else if(plain) ln(x0+rh*0.2,y+th,x0+tw-rh*0.2,y+th);
       let xx=x0;
       r.forEach((v,j)=>{ if(j>0&&!plain) ln(xx,y,xx,y+th);
@@ -1313,7 +1496,10 @@ function drawBoard(ctx,b,W,H,d){
     });
   };
   const drawSketch=(it,x,y,w,h)=>{
-    const pd=rh*0.15;
+    const pd=rh*0.15, im=it.fig&&FIGIMG.get(it.fig);
+    if(it.fig){ // 図の画像：白地にして、枠の中にできるだけ大きく
+      ctx.fillStyle='#fff'; ctx.fillRect(x,y,w,h); if(im){ const p=rh*0.1, s=Math.min((w-p*2)/im.naturalWidth,(h-p*2)/im.naturalHeight), iw2=im.naturalWidth*s, ih2=im.naturalHeight*s; ctx.imageSmoothingEnabled=true; ctx.imageSmoothingQuality='high'; ctx.drawImage(im,x+(w-iw2)/2,y+(h-ih2)/2,iw2,ih2); }
+    }
     drawShapes(ctx,it.shapes,x+pd,y+pd,w-pd*2,h-pd*2,D.fg);
     hit('sketch',it.bi,x,y,w,h);
   };
@@ -1603,7 +1789,7 @@ async function composePhoto(src,sw,sh,crop){
   const rawImg=await canvasToBlob(c,0.85);  // 黒板を入れる前の写真
   drawBoard(ctx,board,W,H,d);
   const meta=buildMeta(d,W,H);
-  const pj=PROJ_OVR||proj(); const snap=JSON.parse(JSON.stringify(board)); snap._proj={name:pj.name||'',hacchu:pj.hacchu||'',sekou:pj.sekou||DEFAULT_SEKOU};
+  const pj=PROJ_OVR||proj(); const snap=figSnap(JSON.parse(JSON.stringify(board))); snap._proj={name:pj.name||'',hacchu:pj.hacchu||'',sekou:pj.sekou||DEFAULT_SEKOU};
   const raw=new Uint8Array(await (await canvasToBlob(c,0.88)).arrayBuffer());
   const blob=new Blob([insertExif(raw,makeExif(meta,d))],{type:'image/jpeg'});
   const tc=document.createElement('canvas'); tc.width=W>H?320:240; tc.height=W>H?240:320;
@@ -2111,7 +2297,7 @@ function edGo(d){
   ED.pos=to; const s=JSON.parse(ED.hist[to]), n=board.blocks.length; board=s.b;
   const p=PROJ_OVR||projects.find(p=>p.id===curPj); if(p){ Object.assign(p,s.p); if(!PROJ_OVR){ saveProjects(); renderHeader(); } }
   if(board.blocks.length!==n||(ED.cell&&ED.cell.k==='cell')){ ED.sel=-1; ED.cell=null; } // 欄の数が変わったら選択をはずす
-  saveBoard(); renderEdit(); renderShootInfo(); toast(d<0?'1つ戻しました':'1つ進めました',800);
+  saveBoard(); figFromBoard(); renderEdit(); renderShootInfo(); toast(d<0?'1つ戻しました':'1つ進めました',800);
 }
 $('#edUndo').onclick=()=>edGo(-1); $('#edRedo').onclick=()=>edGo(1);
 function openEditMode(){ ED.sel=-1; ED.cell=null; stopCam(); edHistOpen(); openModal('mEdit'); requestAnimationFrame(()=>{ renderEdit(); }); }
@@ -2150,6 +2336,7 @@ $('#edCanvas').addEventListener('click',e=>{
   ED.sel=h.bi; ED.cell=h; renderEdit();
   const bl=board.blocks[h.bi];
   if(!dbl) return;
+  if(h.k==='sketch'&&FIGS.some(f=>f.id===bl.fig)){ openFigSet(bl.fig); return; }
   if(h.k==='sketch'){ openSketch(bl); return; } // 絵は1回タップで選ぶ（位置・大きさ）、2回タップで描く
   if(h.k==='cell'&&bl.diff&&h.c===3&&h.r>=0){ toast('「差」は実測値を入れると自動で計算されます'); return; }
   if(h.k==='value'&&bl.key==='date'){ toast('撮影日は撮影した日が自動で入ります'); return; }
@@ -2214,7 +2401,7 @@ function fieldSet(h,v){
   if(h.k==='label'){ bl.label=v; fixRowKeys(board); }
   else if(h.k==='main'){ bl.text=v; autoKubunFromMain(v); }
   else if(h.k==='tachi') board.values.tachiai=v;
-  else if(h.k==='cell'){ if(h.r<0) bl.head[h.c]=v; else bl.rows[h.r]['abc'[h.c]]=v; }
+  else if(h.k==='cell'){ if(h.r<0) bl.head[h.c]=v; else bl.rows[h.r]['abc'[h.c]]=v; if(bl.fig) figFromBoard(); }
   else { const k=bl.key||'free';
     if(k==='free') bl.value=v;
     else if(k==='kouji'){ p.name=v; if(!PROJ_OVR){ saveProjects(); renderHeader(); } }
@@ -2250,7 +2437,7 @@ function redrawEditOnly(){ // 入力中は入力欄を残したまま黒板だ�
   const cv=$('#edCanvas'), ctx=cv.getContext('2d'); ctx.fillStyle='#2a302d'; ctx.fillRect(0,0,cv.width,cv.height);
   ED.g=drawBoardFit(cv,board,14*ED.dpr,false);
 }
-function commitInline(){ if(!ED.inline) return; ED.inline=null; $('#edInline').innerHTML=''; renderEdit(); renderShootInfo(); }
+function commitInline(){ if(!ED.inline) return; ED.inline=null; if(ED.cell&&ED.cell.k==='cell'&&ED.cell.c>0) figCheck(); $('#edInline').innerHTML=''; renderEdit(); renderShootInfo(); }
 // 右側：選んだ項目の操作
 function autoKubunFromMain(v){
   const s=String(v||'').replace(/\s+/g,'');
@@ -2264,6 +2451,7 @@ function renderEdBar(){
   $('#edKubun').hidden=$('#edKubunL').hidden=!!TREE; const tb=$('#edTree'); tb.hidden=!TREE; // ツリーがある工事は、区分の代わりにツリーのボタン
   if(TREE){ const c=boardCls(), w=c?c.w.filter(Boolean):[]; tb.textContent='🌲 '+(c?[c.k.replace(/写真$/,''),...(w.length>2?['…',w[2]]:w)].join('＞'):'ツリーから選ぶ')+(c&&!c.ok?'（ツリーにない）':''); tb.classList.toggle('warn',!c||!c.ok); }
   $('#edState').textContent= board.state ? (board.state==='着工前'?'対比：着工前':'対比：完成') : '';
+  $('#edFig').classList.toggle('on',!!figUsing()); $('#edFig').hidden=!!ED.photo;
   // 絵・表のボタンは「付いている（表示中）」ときに緑
   ['sketch','table'].forEach(t=>{ const x=board.blocks.find(b=>b.t===t); $(t==='sketch'?'#edAddSketch':'#edAddTable').classList.toggle('on',!!x&&!x.hide); });
 }
@@ -2377,7 +2565,8 @@ $('#edType').onclick=()=>{ const h=ED.cell; if(!h) return; const bl=board.blocks
 $('#edRowAdd').onclick=()=>{ const t=board.blocks[ED.sel]; if(t.rows.length>=6){ toast('表は6行までです'); return; } t.rows.push({a:'',b:'',c:''}); saveBoard(); renderEdit(); };
 $('#edRowDel').onclick=()=>{ const t=board.blocks[ED.sel]; if(t.rows.length<=1) return; t.rows.pop(); saveBoard(); renderEdit(); };
 $('#edDiff').onclick=()=>{ const t=board.blocks[ED.sel]; t.diff=!t.diff; if(t.diff&&!t.head[3]) t.head[3]='差'; saveBoard(); renderEdit(); };
-$('#edDraw').onclick=()=>openSketch(board.blocks[ED.sel]);
+$('#edDraw').onclick=()=>{ const b=board.blocks[ED.sel]; FIGS.some(f=>f.id===b.fig)?openFigSet(b.fig):openSketch(b); };
+$('#edFig').onclick=()=>openFigs();
 // 文字の大きさ（0.6〜1.8倍）・寄せ・項目名の幅
 function edFs(d){ const sel=board.blocks[ED.sel]; if(!sel) return; const key=ED.cell&&ED.cell.k==='label'?'lfs':'fs'; sel[key]=Math.round(clamp((sel[key]||1)+d,0.6,1.8)*10)/10; saveBoard(); renderEdit(); renderShootInfo(); toast('文字の大きさ：'+Math.round(sel[key]*100)+'%',800); }
 $('#edFsUp').onclick=()=>edFs(0.1); $('#edFsDn').onclick=()=>edFs(-0.1);
@@ -2473,6 +2662,7 @@ $('#dtFix').onclick=async()=>{
   if(!await askConfirm('撮影後に黒板の文字を直します。電子納品しない写真での利用を想定しています。電子納品で提出する写真の黒板を変える場合は、発注者と協議のうえ行ってください。','協議済み・電子納品しないので直す')) return;
   ED.saved=board; ED.photo=p;
   board=JSON.parse(JSON.stringify(p.board)); PROJ_OVR={...p.board._proj}; DATE_OVR=new Date(p.ts);
+  if(p.board.figImg){ await figLoad('ph_'+p.id,p.board.figImg); board.blocks.forEach(b=>{ if(b.fig) b.fig='ph_'+p.id; }); delete board.figImg; } // 撮ったときの図を使う
   closeModal('mDetail'); openEditMode();
 };
 async function finishPhotoEdit(){
@@ -2488,7 +2678,7 @@ async function finishPhotoEdit(){
     const blob=new Blob([insertExif(bytes,makeExif(m,d))],{type:'image/jpeg'});
     const tc=document.createElement('canvas'); tc.width=320; tc.height=240; tc.getContext('2d').drawImage(c,0,0,320,240);
     const thumb=await canvasToBlob(tc,0.75);
-    const snap=JSON.parse(JSON.stringify(board)); snap._proj={...PROJ_OVR};
+    const snap=figSnap(JSON.parse(JSON.stringify(board))); snap._proj={...PROJ_OVR};
     const keep={id:p.id,pj:p.pj,ts:p.ts,rep:p.rep,rawImg:p.rawImg,guideId:p.guideId};
     Object.keys(p).forEach(k=>delete p[k]);
     Object.assign(p,m,keep,{blob,thumb,board:snap,boardEdited:true,exported:false});
@@ -2718,7 +2908,7 @@ async function exportRun(list){
 /* ===================== 設定 ===================== */
 function renderSet(){
   const sel=$('#pjSel'); sel.innerHTML=projects.map(p=>`<option value="${p.id}" ${p.id===curPj?'selected':''}>${esc(p.name||'（名称未設定）')}</option>`).join('');
-  $('#treeInfo').textContent=TREE?`読み込み済み：分類${treeCount(TREE.t)}個${TREE.name&&tN(TREE.name)!==tN(proj().name)?`（${TREE.name}）`:''}${TREE.at?'・'+TREE.at+' に書き出したもの':''}${TREE.ed?'・アプリで直してあります':''}`:'写管屋で作った分類を読み込むと、黒板編集でツリーから選べます（この工事だけの設定）。'; $('#treeOff').hidden=$('#treeShow').hidden=!TREE;
+  $('#treeInfo').textContent=TREE?`読み込み済み：分類${treeCount(TREE.t)}個${TREE.name&&tN(TREE.name)!==tN(proj().name)?`（${TREE.name}）`:''}${TREE.at?'・'+TREE.at+' に書き出したもの':''}${TREE.ed?'・アプリで直してあります':''}`:'写管屋のツリーや出来形の図を、ファイルから読み込みます（この工事だけの設定）。'; $('#treeOff').hidden=!TREE; if(FIGS.length) $('#treeInfo').textContent+=`　出来形の図${FIGS.length}枚`;
   const p=proj(); $('#pjN').value=p.name; $('#pjS').value=p.sekou; $('#pjH').value=p.hacchu||'';
   $$('#qSeg button').forEach(b=>b.classList.toggle('on',b.dataset.q===prefs.quality));
   $('#optGuideOp').value=prefs.guideOp; $('#optTrack').checked=trkOn();
@@ -2729,7 +2919,6 @@ $('#pjAdd').onclick=async()=>{ const p={id:uid(),name:'',sekou:proj().sekou||DEF
 ['pjN','pjS','pjH'].forEach(id=>$('#'+id).addEventListener('input',()=>{ const p=projects.find(p=>p.id===curPj); if(!p) return; p.name=$('#pjN').value; p.sekou=$('#pjS').value; p.hacchu=$('#pjH').value; saveProjects(); renderHeader(); }));
 
 $$('#qSeg button').forEach(b=>b.onclick=()=>{ prefs.quality=b.dataset.q; savePrefs(); renderSet(); releaseCam(); }); // 次に撮影画面へ戻ったとき、新しい画質に合った解像度でカメラを起動する
-$('#treeShow').onclick=()=>openTree(true);
 $('#treeLoad').onclick=()=>$('#treeFile').click();
 $('#treeFile').addEventListener('change',e=>{ const f=e.target.files[0]; e.target.value=''; if(f) treeImport(f); });
 $('#treeOff').onclick=async()=>{ if(!await askConfirm('この工事のツリーをはずしますか？（写真や黒板はそのまま残ります）','はずす')) return; TREE=null; LS.set('tree_'+curPj,null); if(!KUBUN.includes(board.kubun)) board.kubun='その他'; saveBoard(); renderSet(); toast('ツリーをはずしました'); };
@@ -2929,7 +3118,7 @@ function show(v,fromBack){
   if(v==='list') renderList(); if(v==='cmp') renderCmp(); if(v==='set') renderSet();
 }
 function openMenu(){ openModal('mMenu'); }
-$$('#menuList button').forEach(b=>b.onclick=()=>{ closeModal('mMenu'); if(b.dataset.v==='help') openModal('mHelp'); else show(b.dataset.v); });
+$$('#menuList button').forEach(b=>b.onclick=()=>{ closeModal('mMenu'); if(b.dataset.m){ b.dataset.m==='tree'?openTree():openFigs(); return; } if(b.dataset.v==='help') openModal('mHelp'); else show(b.dataset.v); });
 $('#hdMenu').onclick=()=>openMenu();
 $('#backCam').onclick=()=>show('shoot');
 function renderHeader(){ $('#pjName').textContent=proj().name||'工事名 未入力（メニューの「設定」で入力）'; }
@@ -2941,7 +3130,7 @@ $('#fGo').onclick=async()=>{
   if(!LS.get('helped',false)){ LS.set('helped',true); openModal('mHelp'); }
 };
 async function switchProject(){
-  loadBoard(); loadWords(); urlCache.forEach(u=>URL.revokeObjectURL(u)); urlCache.clear();
+  loadBoard(); loadWords(); await figsLoad(); urlCache.forEach(u=>URL.revokeObjectURL(u)); urlCache.clear();
   photos = curPj ? await DB.byPj(curPj) : [];
   trkLoad(); guidePick=null; sessionCount=0; $('#cnt').textContent='0';
   renderHeader(); setLastThumb(); if(curView==='shoot') renderShootInfo();
