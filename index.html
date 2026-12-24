@@ -417,7 +417,13 @@ body.picking #lsBar{display:flex}body.picking #backCamBar,body.picking #hdMenu{d
 .ad{flex:none;width:38px;height:36px;border:0;background:none;color:var(--sub);font-size:17px;font-weight:700;padding:0}.ad.del{color:var(--warn);font-size:15px}
 .trin{flex:1;min-width:0;height:32px!important;min-height:0!important;padding:2px 8px!important;font-size:16px!important;font-weight:700;border:2px solid #ffb02e!important;border-radius:7px}
 .trw.cur{background:var(--accent-soft);box-shadow:inset 4px 0 0 var(--accent)}
-.trw.drag{position:relative;z-index:5;background:var(--accent-soft);box-shadow:0 4px 16px rgba(0,0,0,.45);border-radius:8px;opacity:.96}
+.trw.drag{position:relative;z-index:5;background:var(--accent);color:#fff;box-shadow:0 4px 16px rgba(0,0,0,.45);border-radius:8px}
+#treeList.moving .trw:not(.drag){transition:transform .12s}#treeList .trw.off{display:none}
+body.covered #v-shoot{visibility:hidden}
+/* ツリーと出来形の図は、画面いっぱいに出す */
+#mTree,#mFig,#mFigSet{background:var(--panel);align-items:stretch;padding-top:env(safe-area-inset-top,0px)}
+#mTree .sheet,#mFig .sheet,#mFigSet .sheet{max-width:none;height:100%;max-height:none;border-radius:0;display:flex;flex-direction:column}
+#mTree .sheet>*,#mFig .sheet>*,#mFigSet .sheet>*{flex:none}#mTree .sticky-go,#mFigSet .sticky-go{margin-top:auto}
 #mTree .hd{padding-bottom:4px}#treeHint{margin:0 0 6px;font-size:12px}#treeUndo{min-height:40px;padding:4px 12px}
 #treeFigs{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:8px}#treeFigs:empty{display:none}#treeFigs .btn{flex:1 1 auto;min-height:42px;padding:4px 10px}
 /* 出来形の図 */
@@ -1110,34 +1116,36 @@ $('#treeList').addEventListener('click',e=>{
 $('#treeList').addEventListener('keydown',e=>{ if(e.key==='Enter'&&e.target.classList.contains('trw')) e.target.click(); });
 $('#treeList').addEventListener('contextmenu',e=>e.preventDefault());
 // 長押し＝同じ段の中で上下に動かす
+// 動かしている間は行を作り直さない・並べ替えない（触っている行が消えると、スマホがスクロールに切り替えて途中で止まるため）。見た目だけずらし、離したときに並べ替える
 const treeDrag={on:false,skip:false};
 (function(){
   const box=$('#treeList'), sh=$('#mTree .sheet'); let p=null, auto=0;
-  const sibs=()=>[...box.children].filter(x=>x.dataset.p===p.par&&x.dataset.k);
   const place=y=>{
-    p.y=y; const el=p.el; el.style.transform=''; const h=el.offsetHeight, mid=y-p.off+h/2, others=sibs().filter(x=>x!==el);
-    const idx=others.filter(x=>{ const r=x.getBoundingClientRect(); return r.top+r.height/2<mid; }).length, now=sibs().indexOf(el);
-    if(idx!==now){ if(idx<others.length) box.insertBefore(el,others[idx]); else others[others.length-1].after(el); }
-    el.style.transform=`translateY(${y-p.off-el.getBoundingClientRect().top}px)`;
+    p.y=y; const s=p.s, me=s[p.from], T=Math.max(me.lo,Math.min(me.hi,y-p.off+sh.scrollTop)); let to=p.from;
+    s.forEach((r,i)=>{ if(i===p.from) return; const mid=r.t+r.h/2; let d=0; if(i>p.from&&T+me.h>mid){ d=-me.h; to=Math.max(to,i); } if(i<p.from&&T<mid){ d=me.h; to=Math.min(to,i); } r.el.style.transform=d?`translateY(${d}px)`:''; });
+    p.to=to; me.el.style.transform=`translateY(${T-me.t}px) scale(1.02)`;
   };
   const start=()=>{
-    const a=treeAt(p.key); if(!a||a.l.length<2||treeEdit){ p=null; return; }
-    treeDrag.on=true; p.open=new Set(treeOpen); const top0=p.el.getBoundingClientRect().top, pre=p.key.split('\n').slice(0,-1).join('\n');
-    a.l.forEach(n=>treeOpen.delete((pre?pre+'\n':'')+n.n)); renderTree(); // 動かす間は、同じ段の中身を閉じておく
-    p.el=[...box.children].find(x=>x.dataset.k===p.key); p.off=p.y-top0; sh.scrollTop+=p.el.getBoundingClientRect().top-top0; p.el.classList.add('drag'); navigator.vibrate?.(15); place(p.y);
-    auto=setInterval(()=>{ const r=sh.getBoundingClientRect(), d=p.y<r.top+90?-7:p.y>r.bottom-130?7:0; if(d){ sh.scrollTop+=d; place(p.y); } },16);
+    const a=treeAt(p.key); if(!a||treeEdit||!p.el.isConnected){ p=null; return; } if(a.l.length<2){ p=null; toast('同じ段にほかの項目がないので、動かせません',1500); return; }
+    const top0=p.el.getBoundingClientRect().top, sibs=[...box.children].filter(x=>x.dataset.k&&x.dataset.p===p.par), pre=sibs.map(x=>x.dataset.k+'\n');
+    [...box.children].forEach(x=>{ if(x.dataset.k&&pre.some(k=>x.dataset.k.startsWith(k))) x.classList.add('off'); }); // 動かす間は、同じ段の中身を隠しておく
+    sh.scrollTop+=p.el.getBoundingClientRect().top-top0;
+    p.s=sibs.map(el=>{ const r=el.getBoundingClientRect(); return {el,t:r.top+sh.scrollTop,h:r.height}; }); p.from=p.to=sibs.indexOf(p.el); const me=p.s[p.from], z=p.s[p.s.length-1]; me.lo=p.s[0].t; me.hi=z.t+z.h-me.h; p.off=p.y-top0; p.y1=p.y;
+    treeDrag.on=true; box.classList.add('moving'); p.el.classList.add('drag'); navigator.vibrate?.(15); place(p.y);
+    auto=setInterval(()=>{ const r=sh.getBoundingClientRect(), d=p.y<r.top+90&&p.y<p.y1-10?-7:p.y>r.bottom-130&&p.y>p.y1+10?7:0; if(d){ sh.scrollTop+=d; place(p.y); } },16);
   };
   const end=()=>{
     if(!p) return; clearTimeout(p.timer); if(!treeDrag.on){ p=null; return; }
-    clearInterval(auto); treeDrag.on=false; treeDrag.skip=true; setTimeout(()=>treeDrag.skip=false,60);
-    const names=sibs().map(x=>x.dataset.k.split('\n').pop()), a=treeAt(p.key); treeOpen=p.open; p=null;
-    const nl=names.map(n=>a.l.find(x=>x.n===n)); if(nl.every((x,i)=>x===a.l[i])||nl.some(x=>!x)||nl.length!==a.l.length){ renderTree(); return; }
-    treeDo(()=>a.l.splice(0,a.l.length,...nl));
+    clearInterval(auto); treeDrag.on=false; box.classList.remove('moving'); const q=p, a=treeAt(p.key); p=null;
+    q.s.forEach(r=>r.el.style.transform=''); q.el.classList.remove('drag'); $$('#treeList .off').forEach(x=>x.classList.remove('off'));
+    if(Math.abs(q.y-q.y1)<6&&q.to===q.from) return; // 動かさずに離したときは、ふつうに押したのと同じ
+    treeDrag.skip=true; setTimeout(()=>treeDrag.skip=false,300);
+    if(q.to!==q.from&&a&&a.l.length===q.s.length) treeDo(()=>a.l.splice(q.to,0,a.l.splice(q.from,1)[0]));
   };
-  box.addEventListener('pointerdown',e=>{ const el=e.target.closest('.trw'); if(!e.isPrimary||!el||!el.dataset.k||e.target.closest('.ad,.trin')) return; p={el,key:el.dataset.k,par:el.dataset.p,y:e.clientY,x0:e.clientX,y0:e.clientY}; p.timer=setTimeout(start,350); });
-  window.addEventListener('pointermove',e=>{ if(!p) return; if(treeDrag.on){ place(e.clientY); return; } if(Math.hypot(e.clientX-p.x0,e.clientY-p.y0)>8){ clearTimeout(p.timer); p=null; } });
-  ['pointerup','pointercancel'].forEach(n=>window.addEventListener(n,end));
-  box.addEventListener('touchmove',e=>{ if(treeDrag.on) e.preventDefault(); },{passive:false}); // 動かしている間は画面をスクロールさせない
+  box.addEventListener('pointerdown',e=>{ if(treeDrag.on) return; treeDrag.skip=false; const el=e.target.closest('.trw'); if(!e.isPrimary||!el||!el.dataset.k||e.target.closest('.ad,.trin')) return; if(p) clearTimeout(p.timer); p={el,key:el.dataset.k,par:el.dataset.p,y:e.clientY,x0:e.clientX,y0:e.clientY}; p.timer=setTimeout(start,300); });
+  window.addEventListener('pointermove',e=>{ if(!p||!e.isPrimary) return; if(treeDrag.on){ place(e.clientY); return; } p.y=e.clientY; if(Math.hypot(e.clientX-p.x0,e.clientY-p.y0)>14){ clearTimeout(p.timer); p=null; } }); // 押している間の指の小さなブレは許す
+  ['pointerup','pointercancel'].forEach(n=>window.addEventListener(n,e=>{ if(e.isPrimary) end(); }));
+  box.addEventListener('touchmove',e=>{ if(treeDrag.on&&e.cancelable) e.preventDefault(); },{passive:false}); // 動かしている間は画面をスクロールさせない
 })();
 $('#treeGo').onclick=()=>goShoot();
 function goShoot(){ ['mTree','mFig','mFigSet','mMenu'].forEach(closeModal); if($('#mEdit').classList.contains('on')) closeEditMode(); if(curView!=='shoot') show('shoot'); }
@@ -1556,7 +1564,16 @@ async function openLens(lens){
   await new Promise(r=>{ if(video.videoWidth) r(); else video.onloadedmetadata=()=>r(); });
   await zoomInit(lens);
 }
+// カメラを動かすのは「撮影画面が前に出ているとき」だけ。メニューやツリーなどを開いている間は止める
+const camWanted=()=>curView==='shoot'&&!document.hidden&&!document.querySelector('.modal.on');
+let camBusy=false, camAgain=false;
 async function startCam(){
+  if(!camWanted()||zm.busy) return; if(camBusy){ camAgain=true; return; } // 二重に起動しない
+  camBusy=true; camAgain=false; idleStopped=false;
+  try{ await openCam(); }finally{ camBusy=false; }
+  if(!camWanted()) stopCam(); else if(camAgain) startCam(); // 準備中にメニューを開いたときは、すぐ止める
+}
+async function openCam(){
   const msg=$('#camMsg');
   clearTimeout(deepTimer);
   // 一時停止していたカメラは、そのまま再開する（起動し直さないので、カメラの許可を聞かれない）
@@ -1661,7 +1678,7 @@ async function setLens(lens,v){
     catch(e2){ stream=null; camFailed=true; renderZoom(); toast('カメラを切り替えられませんでした。画面を開き直してください',3000); }
   }
   zm.busy=false;
-  if(curView!=='shoot'||document.hidden||document.querySelector('#mEdit.on')) stopCam();
+  if(!camWanted()) stopCam();
 }
 const zoomTo=v=>{ if(v<1&&zoomMin()>v) return setLens('wide',v); if(v>=1&&zm.lens==='wide') return setLens('main',v); setZoom(v); };
 const zoomText=v=>String(Math.round(v*10)/10);
@@ -1739,6 +1756,7 @@ function applyRotation(){
   else { Object.assign(b,{position:'fixed',left:'0',top:'0',width:H+'px',height:W+'px',transformOrigin:'0 0',
     transform: want===90?`translateX(${W}px) rotate(90deg)`:`translateY(${H}px) rotate(-90deg)`}); }
   document.body.classList.toggle('rotL',want===90); document.body.classList.toggle('rotR',want===-90);
+  document.body.classList.toggle('covered',onShoot&&modalOpen); // 何かを開いている間は、うしろの撮影画面を隠す
   const changed=ROT!==want; ROT=want;
   if($('#tgFlip')) $('#tgFlip').hidden=ROT===0;
   return changed;
@@ -3093,16 +3111,17 @@ $('#taGo').onclick=()=>{
 };
 $('#tkReset').onclick=async()=>{ if(!await askConfirm('この工事の撮影状況（着工前・完了の記録）を空に戻します。写真と場所の一覧は消えません。','空に戻す')) return; trk={resetAt:Date.now(),items:{}}; trkPass=null; trkSave(); trkList(); trkRender(); toast('撮影状況を空に戻しました'); };
 $('#optTrack').onchange=e=>{ const p=projects.find(p=>p.id===curPj); if(!p) return; p.track=e.target.checked; saveProjects(); toast(p.track?'撮り忘れ防止をオンにしました':'撮り忘れ防止をオフにしました'); };
-// 一覧や警告を開いている間はカメラを止め、閉じたら再開する（電池の節約）
-['mTrack','mTrkWarn','mGuide'].forEach(id=>new MutationObserver(()=>{ if(curView!=='shoot') return; if($('#'+id).classList.contains('on')) stopCam(); else if(!document.hidden&&!document.querySelector('.modal.on')){ startCam(); renderShootInfo(); } }).observe($('#'+id),{attributes:true,attributeFilter:['class']}));
-
 /* ===================== 画面切り替え ===================== */
 function openModal(id){ $('#'+id).classList.add('on'); }
 function closeModal(id){ $('#'+id).classList.remove('on'); }
 $$('.modal').forEach(m=>{ m.addEventListener('click',e=>{ if(e.target===m && m.id!=='mFirst' && m.id!=='mConfirm') m.classList.remove('on'); }); m.querySelectorAll('[data-close]').forEach(b=>b.addEventListener('click',()=>m.classList.remove('on'))); });
 let curView='shoot';
 // 画面（黒板編集など）を開いたり閉じたりしたら、画面の向きを切り替える（撮影画面だけ横向き固定）
-{ const mo=new MutationObserver(()=>{ if(applyRotation()&&curView==='shoot'){ fitCam(); } if($('#mEdit').classList.contains('on')) requestAnimationFrame(()=>renderEdit()); });
+// メニューなど、何かを開いている間はカメラを止め、全部閉じたら再開する（電池の節約）
+{ let wasOpen=false;
+  const mo=new MutationObserver(()=>{ if(applyRotation()&&curView==='shoot'){ fitCam(); }
+    const open=!!document.querySelector('.modal.on'); if(open!==wasOpen){ wasOpen=open; if(curView==='shoot'){ if(open) stopCam(); else if(!document.hidden){ if(!camFailed) startCam(); renderShootInfo(); } } }
+    if($('#mEdit').classList.contains('on')) requestAnimationFrame(()=>renderEdit()); });
   $$('.modal').forEach(m=>mo.observe(m,{attributes:true,attributeFilter:['class']})); }
 // スマホの「戻る」でも撮影画面に戻れるようにする
 window.addEventListener('popstate',()=>{ const m=document.querySelector('.modal.on'); if(m&&m.id!=='mEdit'){ m.classList.remove('on'); window.history.pushState({kp:1},''); return; } if($('#mEdit').classList.contains('on')){ closeEditMode(); return; } if(curView!=='shoot') show('shoot',true); });
@@ -3137,7 +3156,7 @@ async function switchProject(){
 }
 window.addEventListener('resize',()=>{ applyRotation(); if(curView==='shoot') fitCam(); if($('#mEdit').classList.contains('on')) renderEdit(); });
 window.addEventListener('orientationchange',()=>setTimeout(()=>{ applyRotation(); if(curView==='shoot') fitCam(); },300));
-document.addEventListener('visibilitychange',()=>{ if(document.hidden) stopCam(); else if(curView==='shoot'&&!document.querySelector('#mEdit.on,#mTrack.on,#mTrkWarn.on,#mGuide.on')){ startCam(); trkReopened(); } });
+document.addEventListener('visibilitychange',()=>{ if(document.hidden) stopCam(); else if(camWanted()){ startCam(); trkReopened(); } });
 
 (async function init(){
   try{ await DB.open(); }catch(e){ toast('この端末では写真を保存できません（プライベートモード等）',4000); }
