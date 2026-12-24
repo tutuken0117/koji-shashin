@@ -686,7 +686,7 @@ body.covered #v-shoot{visibility:hidden}
   <div class="note" style="margin-top:8px">🗑 <b>写真をまとめて消すには</b>：メニュー →「写真」→「🗑 削除」を押し、消す写真を選んで下の赤いボタンを押します。</div>
   <div class="note" style="margin-top:8px">🔄 <b>縦向きに持ったまま開いた場合</b>：画面が横向きの配置で表示されます。上下が逆さまなら、シャッターの下の「上下反転」を押してください。</div>
   <div class="note" style="margin-top:8px">📤 撮り終わったら、メニュー →「写真」→「📤 書き出す」で保存し、写管屋にドラッグします。写真に分類が入っているので自動で振り分けられます。</div>
-  <div class="note" style="margin-top:8px">🌲 <b>写管屋で作ったツリーを使うには</b>：写管屋から取り出したツリーのファイルをスマホに移して、「設定」→「工事データを読み込む」で選びます。ツリーは、メニューの「ツリー」か、黒板編集の上の🌲から開きます。押すと選び、2回押すと名前を直し（🗑で消す）、＋で追加、長押しで上下に動かせます。</div>
+  <div class="note" style="margin-top:8px">🌲 <b>写管屋で作ったツリーを使うには</b>：写管屋から取り出したツリーのファイルをスマホに移して、「設定」→「工事データを読み込む」で選びます。ツリーは、メニューの「ツリー」か、黒板編集の上の🌲から開きます。押すと選び、2回押すと名前を直し（🗑で1つずつ消す）、＋で追加、長押しで上下に動かせます。</div>
   <div class="note" style="margin-top:8px">📐 <b>出来形の写真を撮るには</b>：メニューの「出来形の図」で図を選び、測点にチェックを付けて「黒板に入れる」を押すと、図と表が黒板に入ります。実測値を打つと差が出ます。「＋ 図を追加」で、図の写真や画像からいつでも足せます。</div>
   <div class="sticky-go"><button class="btn pri block" data-close>はじめる</button></div>
 </div></div>
@@ -1069,8 +1069,9 @@ function treeCommit(v,blur){
   });
 }
 async function treeDel(key){
-  const a=treeAt(key); treeEdit=null; if(!a){ renderTree(); return; } const n=treeCount(a.n.c||[]);
-  if(n&&!await askConfirm(`「${a.n.n}」と、その下の分類${n}個を消しますか？（「↶ 戻る」で元に戻せます）`,'消す')){ renderTree(); return; }
+  const a=treeAt(key); if(!a){ treeEdit=null; renderTree(); return; } const n=treeCount(a.n.c||[]);
+  if(n){ toast(`「${a.n.n}」の中に${n}個の分類があるので、消せません`,2400); return; } // まとめて消えないように、中身があるものは消せない
+  treeEdit=null; if(!await askConfirm(`「${a.n.n}」を消しますか？（消したあとも、ツリーを閉じるまでは「↶ 戻る」で戻せます）`,'消す')){ renderTree(); return; }
   treeDo(()=>{ a.l.splice(a.i,1); if(!a.l.length&&a.up) delete a.up.c; }); toast('消しました（「↶ 戻る」で元に戻せます）',1800);
 }
 function renderTree(){
@@ -1080,7 +1081,7 @@ function renderTree(){
     const inp=document.createElement('input'); inp.type='text'; inp.className='trin'; inp.value=val; inp.placeholder=mode==='kid'?`${T_NAME[lv]}の名前`:''; el.appendChild(inp); focus=inp;
     inp.onkeydown=e=>{ if(e.key==='Enter'&&!e.isComposing){ e.preventDefault(); treeCommit(inp.value); } if(e.key==='Escape'){ treeEdit=null; renderTree(); } };
     const cur=treeEdit; inp.onblur=()=>setTimeout(()=>{ if(treeEdit===cur) treeCommit(inp.value,true); },150);
-    if(mode==='ren'){ const d=document.createElement('button'); d.className='ad del'; d.textContent='🗑'; d.setAttribute('aria-label','消す'); d.onpointerdown=e=>e.preventDefault(); d.onclick=()=>treeDel(key); el.appendChild(d); }
+    if(mode==='ren'){ const d=document.createElement('button'); d.className='ad del'; const pt=treeAt(key); if(pt&&(pt.n.c||[]).length) d.style.opacity='.3'; d.textContent='🗑'; d.setAttribute('aria-label','消す'); d.onpointerdown=e=>e.preventDefault(); d.onclick=()=>treeDel(key); el.appendChild(d); }
   };
   const mkRow=(lv,key,par)=>{ const el=document.createElement('div'); el.className='trw'; el.dataset.k=key; el.dataset.p=par; el.style.paddingLeft=(4+lv*16)+'px'; return el; };
   const row=(n,path,par)=>{
@@ -2939,7 +2940,7 @@ $('#pjAdd').onclick=async()=>{ const p={id:uid(),name:'',sekou:proj().sekou||DEF
 $$('#qSeg button').forEach(b=>b.onclick=()=>{ prefs.quality=b.dataset.q; savePrefs(); renderSet(); releaseCam(); }); // 次に撮影画面へ戻ったとき、新しい画質に合った解像度でカメラを起動する
 $('#treeLoad').onclick=()=>$('#treeFile').click();
 $('#treeFile').addEventListener('change',e=>{ const f=e.target.files[0]; e.target.value=''; if(f) treeImport(f); });
-$('#treeOff').onclick=async()=>{ if(!await askConfirm('この工事のツリーをはずしますか？（写真や黒板はそのまま残ります）','はずす')) return; TREE=null; LS.set('tree_'+curPj,null); if(!KUBUN.includes(board.kubun)) board.kubun='その他'; saveBoard(); renderSet(); toast('ツリーをはずしました'); };
+$('#treeOff').onclick=async()=>{ if(!await askConfirm('この工事のツリーをはずしますか？（写真や黒板はそのまま残ります）'+(TREE.ed?'アプリで直したツリーの内容は消えて、元に戻せません。':''),'はずす')) return; TREE=null; LS.set('tree_'+curPj,null); if(!KUBUN.includes(board.kubun)) board.kubun='その他'; saveBoard(); renderSet(); toast('ツリーをはずしました'); };
 $('#optGuideOp').oninput=e=>{ prefs.guideOp=+e.target.value; savePrefs(); };
 $('#delExported').onclick=async()=>{ const ex=photos.filter(p=>p.exported); if(!ex.length){ toast('書き出し済みの写真はありません'); return; } if(!await askConfirm(`書き出し済みの写真 ${ex.length}枚 を端末から削除しますか？（書き出したZIPは残ります）`)) return; for(const p of ex) await DB.del(p.id); photos=photos.filter(p=>!p.exported); renderSet(); setLastThumb(); toast('削除しました'); };
 
