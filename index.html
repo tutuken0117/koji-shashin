@@ -144,12 +144,6 @@ input:focus,select:focus,textarea:focus{outline:2px solid var(--accent);outline-
 .th{position:relative;border:0;padding:0;background:#000;border-radius:8px;overflow:hidden;aspect-ratio:4/3}
 .th img{width:100%;height:100%;object-fit:cover;display:block}
 .th span{position:absolute;left:0;right:0;bottom:0;background:linear-gradient(transparent,rgba(0,0,0,.75));color:#fff;font-size:11px;padding:10px 5px 3px;text-align:left;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.expsel{display:flex;gap:8px;margin-top:8px}.expsel .btn{flex:1;min-height:44px}
-#expXml:disabled{opacity:.4}
-#expGrid .th{opacity:.45;outline:3px solid transparent;outline-offset:-3px}
-#expGrid .th.sel{opacity:1;outline-color:#3fa775}
-#expGrid .th.sel::after{content:"✓";position:absolute;top:4px;left:4px;width:26px;height:26px;border-radius:50%;background:#3fa775;color:#06130c;font-weight:700;display:flex;align-items:center;justify-content:center;font-size:16px}
-#expGrid .th b{position:absolute;top:4px;right:4px;font-size:10px;background:rgba(0,0,0,.7);color:#fff;border-radius:6px;padding:0 5px}
 .th i{position:absolute;top:4px;right:4px;font-style:normal;background:#f2b705;color:#000;font-size:10px;font-weight:700;border-radius:6px;padding:0 5px}
 .empty{text-align:center;color:var(--sub);padding:40px 10px}
 .empty .big{font-size:44px}
@@ -378,6 +372,9 @@ body.picking header{padding-bottom:8px}
 #listBody.sel .th.sel::after{content:"✓";background:#e53528}
 #lsBar{display:none;gap:8px;z-index:41}
 body.picking #lsBar{display:flex}body.picking #backCamBar,body.picking #hdMenu{display:none}
+#listBody.exp .th.sel{outline-color:#3fa775}#listBody.exp .th.sel::after{background:#3fa775;color:#06130c}
+#listBody .th b{position:absolute;top:4px;right:4px;font-size:10px;background:rgba(0,0,0,.7);color:#fff;border-radius:6px;padding:0 5px}
+#lsGo{background:#3fa775;border-color:#3fa775;color:#06130c}#lsGo:disabled{opacity:.4}#lsBar #lsCancel{flex:0 0 96px}
 #lsBar .btn{flex:1;min-height:54px;font-size:17px}#lsDel{background:#c62f24;border-color:#c62f24;color:#fff}#lsDel:disabled{opacity:.4}
 /* 撮り忘れ防止 */
 #trkBtn .ic{position:relative}
@@ -406,6 +403,21 @@ body.picking #lsBar{display:flex}body.picking #backCamBar,body.picking #hdMenu{d
 .eddrop .dditem.trklock{color:#8a938e;background:#f1f3f2}.pkw.trklock{opacity:.6}
 .trknote{display:flex;align-items:center;gap:8px;flex-wrap:wrap;flex:1;padding:8px 10px;background:#ffe9c2;color:#3a2600;font-size:14px;font-weight:700}
 .trknote span{flex:1 1 120px}.trknote button{border:0;border-radius:9px;background:#c25a10;color:#fff;font-weight:700;min-height:42px;padding:6px 12px}
+/* 写管屋のツリー */
+.edtree{max-width:250px;min-height:38px;padding:4px 10px;border:1.5px solid #3fa775;border-radius:10px;background:#26302b;color:#fff;font-size:14px;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;text-align:left}
+.edtree.warn{border-color:#ffb02e;color:#ffd48a}
+@media (orientation:landscape) and (max-width:760px){.edtree{max-width:170px}}
+@media (orientation:portrait){.edtree{max-width:none;flex:1}.edkb{align-self:stretch}}
+.trw{display:flex;align-items:stretch;gap:6px;margin-bottom:4px}
+.trw .nm{flex:1;min-width:0;min-height:46px;display:flex;align-items:center;gap:8px;border:1.5px solid var(--line);border-radius:10px;background:var(--bg);text-align:left;padding:6px 12px;font-size:16px;font-weight:700}
+.trw .nm i{flex:none;width:16px;font-style:normal;color:var(--sub);font-size:13px}
+.trw .here{flex:none;min-width:58px;border:1.5px solid var(--accent);border-radius:10px;background:var(--panel);color:var(--accent);font-weight:700;font-size:14px}
+.trw.cur .nm{border-color:var(--accent);background:var(--accent-soft)}
+.trw.lv0 .nm{background:var(--accent-soft)}
+.trh{margin:10px 0 4px;font-size:13px;color:var(--sub);font-weight:700}
+.imrow{display:block;width:100%;text-align:left;border:1.5px solid var(--line);border-radius:12px;background:var(--bg);padding:10px 12px;margin-bottom:8px}
+.imrow b{display:block;font-size:16px;line-height:1.4}.imrow small{color:var(--sub);font-size:13px}
+.imrow.same{border-color:var(--accent);background:var(--accent-soft)}
 </style>
 </head>
 <body>
@@ -452,7 +464,7 @@ body.picking #lsBar{display:flex}body.picking #backCamBar,body.picking #hdMenu{d
 
     <!-- 写真一覧 -->
     <section class="view" id="v-list">
-      <div class="lshd"><h2>撮影した写真</h2><button class="btn" id="lsAll" hidden>すべて選ぶ</button><button class="btn" id="lsPick">選んで削除</button></div>
+      <div class="lshd"><h2>写真</h2><button class="btn" id="lsAll" hidden>すべて選ぶ</button><button class="btn pri" id="lsExp">📤 書き出す</button><button class="btn" id="lsPick">🗑 削除</button></div>
       <div class="filters" id="filters"></div>
       <div id="listBody"></div>
     </section>
@@ -462,19 +474,6 @@ body.picking #lsBar{display:flex}body.picking #backCamBar,body.picking #hdMenu{d
       <h2>着工前・完成の対比</h2>
       <p class="muted">「着工前」「完成」の黒板で撮った写真を、<b>工種・種別・測点</b>が同じもの同士で自動的に組み合わせます。</p>
       <div id="cmpBody"></div>
-    </section>
-
-    <!-- 出力 -->
-    <section class="view" id="v-exp">
-      <h2>書き出し</h2>
-      <div class="card">
-        <div id="expStat" class="muted"></div>
-        <div class="toggle"><div>書き出し済みの写真も表示</div><label class="sw"><input type="checkbox" id="expAll"><span></span></label></div>
-        <div class="expsel"><button class="btn" id="expSelAll">すべて選ぶ</button><button class="btn" id="expSelNone">選択をはずす</button></div>
-        <button class="btn pri block" id="expXml" style="margin-top:10px;min-height:60px;font-size:19px">📦 書き出す</button>
-        <p class="muted">写真をタップすると、選ぶ・はずすが切り替わります（緑の✓が書き出す写真）。</p>
-        <div class="grid" id="expGrid"></div>
-      </div>
     </section>
 
     <!-- 設定 -->
@@ -487,6 +486,12 @@ body.picking #lsBar{display:flex}body.picking #backCamBar,body.picking #hdMenu{d
         <label class="f" for="pjN">工事名</label><input type="text" id="pjN" placeholder="例：市道○○線 舗装補修工事">
         <label class="f" for="pjH">発注者（改行で2行にできます）</label><textarea id="pjH" rows="2" placeholder="例：○○市 建設部&#10;道路維持課"></textarea>
         <label class="f" for="pjS">施工者（受注者）</label><input type="text" id="pjS" placeholder="例：○○建設株式会社">
+      </div>
+      <div class="card">
+        <h3 style="margin-top:0">写管屋のツリー</h3>
+        <p class="muted" id="treeInfo" style="margin-top:0"></p>
+        <div class="btns"><button class="btn" id="treeLoad">🌲 ツリーを読み込む</button><button class="btn" id="treeOff">はずす</button></div>
+        <input type="file" id="treeFile" accept=".json,application/json,text/plain" hidden>
       </div>
       <div class="card">
         <h3 style="margin-top:0">画質</h3>
@@ -509,16 +514,15 @@ body.picking #lsBar{display:flex}body.picking #backCamBar,body.picking #hdMenu{d
       </div>
     </section>
   </main>
-  <div class="camfootbar fixed" id="lsBar"><button class="btn" id="lsCancel">やめる</button><button class="btn" id="lsDel">削除</button></div>
+  <div class="camfootbar fixed" id="lsBar"><button class="btn" id="lsCancel">やめる</button><button class="btn" id="lsDel" hidden>削除</button><button class="btn" id="lsGo" hidden>書き出す</button></div>
   <div class="camfootbar fixed" id="backCamBar"><button class="camfoot" id="backCam">📷 撮影</button></div>
   <!-- メニュー -->
   <div class="modal top" id="mMenu"><div class="sheet menusheet">
     <div class="hd"><h2>メニュー</h2><button class="x" data-close aria-label="閉じる">✕</button></div>
     <div class="menulist" id="menuList">
       <button data-v="shoot"><span class="ic">📷</span>撮影する</button>
-      <button data-v="list"><span class="ic">🖼️</span>撮影した写真</button>
+      <button data-v="list"><span class="ic">🖼️</span>写真</button>
       <button data-v="cmp"><span class="ic">↔️</span>着工前・完成の対比</button>
-      <button data-v="exp"><span class="ic">📤</span>書き出し（写管屋へ）</button>
       <button data-v="set"><span class="ic">⚙️</span>設定（工事・画質）</button>
       <button data-v="help"><span class="ic">❔</span>使い方</button>
     </div>
@@ -530,7 +534,7 @@ body.picking #lsBar{display:flex}body.picking #backCamBar,body.picking #hdMenu{d
   <div class="edtop">
     <div class="edtitle"><b id="edName"></b><span>タップで選ぶ・2回タップで文字を打つ・▽で候補</span></div>
     <div class="edhist"><button class="edb" id="edUndo">↶ 戻る</button><button class="edb" id="edRedo">進む ↷</button></div>
-    <div class="edkb"><label for="edKubun">区分</label><select id="edKubun"></select><span class="edstate" id="edState"></span></div>
+    <div class="edkb"><label for="edKubun" id="edKubunL">区分</label><select id="edKubun"></select><button class="edtree" id="edTree" hidden></button><span class="edstate" id="edState"></span></div>
     <button class="edb tpl" id="edTpl">📋 黒板編集</button>
     <button class="edb" id="edDesign">🎨 色・大きさ</button>
     <button class="edb" id="edSet">⚙ 設定</button>
@@ -654,10 +658,11 @@ body.picking #lsBar{display:flex}body.picking #backCamBar,body.picking #hdMenu{d
   <div class="note" style="margin-top:8px">📍 <b>撮り忘れ防止</b>（設定でオン・オフ）：「場所」を押すと一覧が出て、「着工前」「完了」を押すだけで黒板が切り替わります。赤い数字は、着工前を撮って完了がまだの場所の数です。撮影済みの場所は「もう一度撮る」を押すと選べます。</div>
   <div class="note" style="margin-top:8px">📷 <b>起動のたびに「カメラの許可」が出る場合</b>：iPhoneは「設定」→「アプリ」→「Safari」→「カメラ」を「許可」にしてください。Androidは一度「許可」すれば次からは出ません。</div>
   <div class="note" style="margin-top:8px">📲 <b>上のアドレス欄を消して全画面で使うには</b>：iPhoneはSafariの共有ボタン →「ホーム画面に追加」、Androidはメニュー（︙）→「ホーム画面に追加」または「アプリをインストール」。ホーム画面のアイコンから開くと全画面になります。</div>
-  <div class="note" style="margin-top:8px">✏️ <b>撮影後に黒板の文字を直すには</b>：メニュー →「撮影した写真」→ 写真を選んで「黒板の文字を直す」。電子納品しない写真での利用を想定しています。電子納品で提出する写真の黒板を変える場合は、発注者と協議のうえ行ってください。</div>
-  <div class="note" style="margin-top:8px">🗑 <b>写真をまとめて消すには</b>：メニュー →「撮影した写真」→「選んで削除」を押し、消す写真を選んで下の赤いボタンを押します。</div>
+  <div class="note" style="margin-top:8px">✏️ <b>撮影後に黒板の文字を直すには</b>：メニュー →「写真」→ 写真を選んで「黒板の文字を直す」。電子納品しない写真での利用を想定しています。電子納品で提出する写真の黒板を変える場合は、発注者と協議のうえ行ってください。</div>
+  <div class="note" style="margin-top:8px">🗑 <b>写真をまとめて消すには</b>：メニュー →「写真」→「🗑 削除」を押し、消す写真を選んで下の赤いボタンを押します。</div>
   <div class="note" style="margin-top:8px">🔄 <b>縦向きに持ったまま開いた場合</b>：画面が横向きの配置で表示されます。上下が逆さまなら、シャッターの下の「上下反転」を押してください。</div>
-  <div class="note" style="margin-top:8px">📤 撮り終わったら「書き出し」で写真を保存し、写管屋にドラッグします。写真に分類が入っているので自動で振り分けられます。</div>
+  <div class="note" style="margin-top:8px">📤 撮り終わったら、メニュー →「写真」→「📤 書き出す」で保存し、写管屋にドラッグします。写真に分類が入っているので自動で振り分けられます。</div>
+  <div class="note" style="margin-top:8px">🌲 <b>写管屋で作ったツリーを使うには</b>：写管屋のパソコンで「写管屋ツリー書き出し」を実行し、できたファイルをスマホに移して、「設定」→「ツリーを読み込む」で選びます。黒板編集の上に出る🌲を押すと、ツリーから分類を選べます。</div>
   <div class="sticky-go"><button class="btn pri block" data-close>はじめる</button></div>
 </div></div>
 
@@ -731,6 +736,16 @@ body.picking #lsBar{display:flex}body.picking #backCamBar,body.picking #hdMenu{d
 </div></div>
 
 <!-- 文字の候補 -->
+<!-- 写管屋のツリー：分類を選ぶ／読み込む工事を選ぶ -->
+<div class="modal" id="mTree"><div class="sheet">
+  <div class="hd"><h2>ツリーから選ぶ</h2><button class="x" data-close aria-label="閉じる">✕</button></div>
+  <div id="treeList"></div>
+</div></div>
+<div class="modal" id="mTreeImp"><div class="sheet">
+  <div class="hd"><h2>どの工事のツリー？</h2><button class="x" data-close aria-label="閉じる">✕</button></div>
+  <p class="muted" style="margin-top:0">今の工事「<span id="tiName"></span>」に入れるツリーを選んでください。</p>
+  <div id="treeImpList"></div>
+</div></div>
 <!-- ＋項目：どの項目を足すか選ぶ -->
 <div class="modal" id="mAddRow"><div class="sheet">
   <div class="hd"><h2>追加する項目</h2><button class="x" data-close aria-label="閉じる">✕</button></div>
@@ -930,14 +945,95 @@ function fixRowKeys(b){
     r.key=k; delete r.value;
   });
 }
+/* ===================== 写管屋のツリー =====================
+   工事ごとに持つ（LS tree_<工事>）。t＝大分類[{n,c:写真区分[{n,c:工種[{n,c:種別[{n,c:細別[{n}]}]}]}]}]
+   写管屋は写真の中の分類名でフォルダーを探すので、ツリーがあるときは名前をツリーのとおりに書き込む */
+let TREE=null;
+const tN=s=>String(s||'').normalize('NFKC').replace(/\s/g,'');
+const tKid=(n,s)=>(n&&n.c||[]).find(c=>tN(c.n)===tN(s));
+const tState=s=>{ s=tN(s); return /^(着工前|着手前|施工前)$/.test(s)?'着工前':/^(完了|完成|施工後|竣工)$/.test(s)?'完成':''; };
+const tPre=n=>/着手前|着工前/.test(n);
+const treeKs=()=>TREE?TREE.t.flatMap(d=>(d.c||[]).map(k=>({d:d.n,k}))):[];
+const treeKubun=n=>treeKs().find(x=>tN(x.k.n)===tN(n))||null;
+// ツリーにある写真区分に合わせる（ツリーがなければそのまま）
+function kubunFit(k){
+  const ks=treeKs(); if(!ks.length) return k; const f=treeKubun(k); if(f) return f.k.n;
+  const p=tPre(k)&&ks.find(x=>tPre(x.k.n)); if(p) return p.k.n;
+  return (ks.find(x=>tN(board.values.koushu)&&tKid(x.k,board.values.koushu))||ks[0]).k.n;
+}
+// 着工前・完成を撮るときの写真区分（ツリーに「着手前」の区分がなければ、今の区分のまま）
+function kubunForState(){ const ks=treeKs(); if(!ks.length) return '着手前及び完成写真'; const p=ks.find(x=>tPre(x.k.n)); return p?p.k.n:kubunFit(board.kubun); }
+const kubunIsPre=k=>TREE?tPre(k):k==='着手前及び完成写真';
+// 写真（または今の黒板）が入るツリーの場所。d：大分類 k：写真区分 w：[工種,種別,細別] ok：ツリーにある場所か
+function treeCls(m){
+  const f=treeKubun(m.kubun); if(!f) return null;
+  if(m.state&&!tKid(f.k,m.koushu)){ const s=(f.k.c||[]).find(c=>tState(c.n)===m.state); if(s) return {d:f.d,k:f.k.n,w:[s.n,'',''],ok:true}; } // 「着工前」「完成」のフォルダーがあればそこへ
+  let n=f.k, ok=true; const w=[m.koushu,m.shubetsu,m.saibetsu].map(s=>{ if(!tN(s)){ n=null; return ''; } const c=tKid(n,s); if(c){ n=c; return c.n; } ok=false; n=null; return String(s).trim(); });
+  return {d:f.d,k:f.k.n,w,ok};
+}
+const boardCls=()=>treeCls({kubun:board.kubun,state:board.state,koushu:board.values.koushu,shubetsu:board.values.shubetsu,saibetsu:board.values.saibetsu});
+// 工種・種別・細別の▽に出す名前（今の区分と、その上の分類の中にあるものだけ）
+const T_KEYS=['koushu','shubetsu','saibetsu'];
+function treeWords(key){
+  const lv=T_KEYS.indexOf(key); if(!TREE||lv<0) return [];
+  const f=treeKubun(board.kubun), dig=ks=>{ let ns=ks; for(let i=0;i<lv;i++) ns=ns.flatMap(n=>(n.c||[]).filter(c=>tN(c.n)===tN(board.values[T_KEYS[i]]))); return ns.flatMap(n=>n.c||[]).filter(c=>lv||!tState(c.n)).map(c=>c.n); };
+  let l=f?dig([f.k]):[]; if(!l.length) l=dig(treeKs().map(x=>x.k)); return [...new Set(l)];
+}
+const dropWords=k=>{ const l=treeWords(k); return l.length?l:wordsOf(k); };
+// 上の分類を変えたら、合わなくなった下の分類を空にする
+function treeTrim(key){ for(let i=T_KEYS.indexOf(key)+1;i>0&&i<3;i++){ const v=board.values; if(tN(v[T_KEYS[i]])&&!treeWords(T_KEYS[i]).some(w=>tN(w)===tN(v[T_KEYS[i]]))) v[T_KEYS[i]]=''; } }
+function treePick(path){ // path：[写真区分,工種,種別,細別]
+  const [k,...w]=path, st=w.length===1&&tState(w[0]);
+  if(st){ const mb=board.blocks.find(b=>b.t==='main'); if(mb&&tState(mb.text)!==st) mb.text=wordsOf('main').find(x=>tState(x)===st)||w[0]; board.state=st; }
+  else T_KEYS.forEach((key,i)=>board.values[key]=w[i]||'');
+  board.kubun=k; saveBoard(); renderEdit(); renderShootInfo();
+}
+let treeOpen=new Set();
+function openTree(){
+  commitInline(); closeDrop(); const c=boardCls(); treeOpen=new Set();
+  if(c){ let p=c.k; treeOpen.add(p); c.w.forEach(s=>{ if(s){ p+='\n'+s; treeOpen.add(p); } }); }
+  renderTree(); openModal('mTree'); const cur=$('#treeList .cur'); if(cur) cur.scrollIntoView({block:'center'});
+}
+function renderTree(){
+  const box=$('#treeList'), c=boardCls(), here=c?[c.k,...c.w.filter(Boolean)].join('\n'):''; box.innerHTML='';
+  const row=(n,path)=>{
+    const key=path.join('\n'), kids=(n.c||[]).length, open=treeOpen.has(key), el=document.createElement('div'); el.className=`trw lv${path.length-1}${key===here?' cur':''}`; el.style.marginLeft=(path.length-1)*18+'px';
+    const b=document.createElement('button'); b.className='nm'; b.innerHTML=`<i>${kids?(open?'▼':'▶'):''}</i><span></span>`; b.querySelector('span').textContent=n.n;
+    const pick=()=>{ closeModal('mTree'); treePick(path); };
+    b.onclick=kids?()=>{ open?treeOpen.delete(key):treeOpen.add(key); renderTree(); }:pick; el.appendChild(b);
+    if(kids){ const h=document.createElement('button'); h.className='here'; h.textContent='ここ'; h.setAttribute('aria-label',n.n+'を選ぶ'); h.onclick=pick; el.appendChild(h); }
+    box.appendChild(el); if(kids&&open) n.c.forEach(x=>row(x,[...path,x.n]));
+  };
+  TREE.t.forEach(d=>{ if(TREE.t.length>1) box.insertAdjacentHTML('beforeend',`<div class="trh">${esc(d.n)}</div>`); (d.c||[]).forEach(k=>row(k,[k.n])); });
+}
+const treeCount=t=>t.reduce((s,n)=>s+1+treeCount(n.c||[]),0);
+// 読み込み（「写管屋ツリー書き出し」が作ったファイル）
+function treeClean(l,d=0){ return (Array.isArray(l)?l:[]).filter(n=>n&&typeof n.n==='string'&&n.n.trim()).map(n=>{ const c=d<4?treeClean(n.c,d+1):[]; return c.length?{n:n.n.trim(),c}:{n:n.n.trim()}; }); }
+function treeSet(it,at){
+  TREE={name:it.name||'',at:at||'',t:treeClean(it.tree)}; LS.set('tree_'+curPj,TREE);
+  board.kubun=kubunFit(board.kubun); saveBoard(); closeModal('mTreeImp'); renderSet(); toast('ツリーを読み込みました。黒板編集の上の🌲から選べます',2800);
+}
+async function treeImport(file){
+  let j=null; try{ j=JSON.parse((await file.text()).replace(/^\uFEFF/,'')); }catch(e){}
+  const list=j&&j.type==='shakanya-tree'&&Array.isArray(j.list)?j.list.filter(x=>treeClean(x.tree).length):[];
+  if(!list.length){ toast('写管屋のツリーのファイルではないようです',2600); return; }
+  $('#tiName').textContent=proj().name||'（名前なし）'; const box=$('#treeImpList'), same=x=>tN(x.name).toLowerCase()===tN(proj().name).toLowerCase(); box.innerHTML='';
+  list.map((x,i)=>({x,i,s:same(x)})).sort((a,b)=>b.s-a.s||a.i-b.i).forEach(({x,s})=>{
+    const t=treeClean(x.tree), ks=t.flatMap(d=>d.c||[]), w=[...new Set(ks.flatMap(k=>k.c||[]).map(n=>n.n).filter(n=>!tState(n)))];
+    const b=document.createElement('button'); b.className='imrow'+(s?' same':''); b.innerHTML='<b></b><small></small>'; b.querySelector('b').textContent=x.name;
+    b.querySelector('small').textContent=(s?'今の工事と同じ名前・':'')+`分類${treeCount(t)}個（${w.slice(0,3).join('・')||ks[0].n}${w.length>3?' ほか':''}）`+(x.no?'・'+x.no:'');
+    b.onclick=()=>treeSet(x,j.at); box.appendChild(b); });
+  openModal('mTreeImp');
+}
 function applyPattern(p){
   Object.assign(board,{pname:p.name,blocks:normalizeBlocks(JSON.parse(JSON.stringify(p.blocks))),kubun:p.kubun||'施工状況写真',state:p.state||'',small:!!p.small,none:!!p.none,narrow:!!p.narrow,title:''});
   if(p.design) board.design=p.design;
   if(p.size) board.size=p.size;
-  fixRowKeys(board);
+  fixRowKeys(board); board.kubun=kubunFit(board.kubun);
 }
 function defaultBoard(){ const p=presetOf('std'); return {v:3,design:'std',size:0.32,x:null,y:null,values:{koushu:'',shubetsu:'',saibetsu:'',sokuten:'No.1'},pname:p.name,blocks:p.blocks,kubun:p.kubun,state:'',small:false,none:false,narrow:false,title:''}; }
 function loadBoard(){
+  TREE=LS.get('tree_'+curPj,null); if(TREE&&!(Array.isArray(TREE.t)&&TREE.t.length)) TREE=null;
   const s=LS.get('board_'+curPj,{});
   board=Object.assign(defaultBoard(),s);
   board.values=Object.assign({koushu:'',shubetsu:'',saibetsu:'',sokuten:'No.1'},board.values||{});
@@ -952,7 +1048,8 @@ function loadBoard(){
   }
   board.blocks=normalizeBlocks(board.blocks);
   fixRowKeys(board);
-  if(!KUBUN.includes(board.kubun)) board.kubun=board.kubun?'その他':'施工状況写真';
+  if(TREE) board.kubun=kubunFit(board.kubun);
+  else if(!KUBUN.includes(board.kubun)) board.kubun=board.kubun?'その他':'施工状況写真';
 }
 let PROJ_OVR=null, DATE_OVR=null;  // 撮影済み写真の黒板を直しているときの工事名など・撮影日
 function saveBoard(){ if(ED&&ED.photo) return; LS.set('board_'+curPj, board); }
@@ -1670,7 +1767,7 @@ function renderWriteTab(){
   }
   const ks=$('#bKubun'); ks.innerHTML=KUBUN.map(k=>`<option ${board.kubun===k?'selected':''}>${k}</option>`).join('');
   ks.onchange=()=>{ board.kubun=ks.value; boardChanged(); };
-  $$('#bState button').forEach(b=>{ b.classList.toggle('on',(board.state||'')===b.dataset.st); b.onclick=()=>{ board.state=b.dataset.st; if(board.state) board.kubun='着手前及び完成写真'; boardChanged(true); }; });
+  $$('#bState button').forEach(b=>{ b.classList.toggle('on',(board.state||'')===b.dataset.st); b.onclick=()=>{ board.state=b.dataset.st; if(board.state) board.kubun=kubunForState(); boardChanged(true); }; });
   const ti=$('#bTitle'); ti.value=board.title||''; ti.placeholder='自動：'+photoTitle({...board,title:''});
   ti.oninput=()=>{ board.title=ti.value; saveBoard(); };
 }
@@ -1927,7 +2024,7 @@ function toggleDekigata(){
     board.dkMode=false; toast('出来形モードを終了しました');
   } else {
     LS.set('boardBeforeDk_'+curPj,JSON.parse(JSON.stringify(board)));
-    applyPattern(presetOf('dekigata')); board.dkMode=true; board.kubun='出来形管理写真';
+    applyPattern(presetOf('dekigata')); board.dkMode=true; board.kubun=kubunFit('出来形管理写真');
     toast('出来形モード：黒板の絵や表をタップすると編集できます',2800);
   }
   saveBoard(); renderShootInfo();
@@ -2000,7 +2097,7 @@ function renderPkButtons(){
   ED.g.hits.forEach(h=>{
     if(!(h.k==='value'||h.k==='main'||h.k==='tachi'||(h.k==='cell'&&h.c===0&&h.r>=0))) return;
     const k=pickKeyFor(h); if(!k) return;
-    const list=wordsOf(k), bl=board.blocks[h.bi];
+    const list=dropWords(k), bl=board.blocks[h.bi];
     if(!list.length&&!(bl.key==='sokuten'||h.k==='main')) return;
     const b=document.createElement('button'); b.className='edpk'+(list.length?'':' empty'); b.textContent='▽'; b.setAttribute('aria-label','候補から選ぶ');
     const s=Math.max(24,Math.min(34,h.h/d*0.8));
@@ -2019,12 +2116,13 @@ function openDrop(h,btn){
   const dd=$('#edDrop'), k=pickKeyFor(h), bl=board.blocks[h.bi]; if(!k) return;
   ED.dropHk=hkOf(h);
   const label=h.k==='main'?'説明文':h.k==='tachi'?'立会者':h.k==='cell'?(bl.head[0]||'項目'):(bl.label||'項目');
-  const list=wordsOf(k), cur=fieldGet(h);
+  const tw=treeWords(k).length>0, list=dropWords(k), cur=fieldGet(h);
   dd.innerHTML=`<div class="ddhd">${esc(listTitle(bl.key,label))}</div>`+(list.length?'':`<div class="ddempty">${bl.key==='sokuten'&&board.values.shubetsu?'この種別の撮影箇所はまだ登録されていません':'候補がまだありません'}</div>`);
   const ul=document.createElement('div'); ul.className='ddlist';
-  list.forEach(w=>{ const it=document.createElement('button'); it.className='dditem'+(w===cur?' on':''); it.textContent=w; it.onclick=()=>{ fieldSet(h,w); closeDrop(); renderEdit(); renderShootInfo(); }; trkMark(it,k,w,it.onclick); ul.appendChild(it); });
+  list.forEach(w=>{ const it=document.createElement('button'); it.className='dditem'+(w===cur?' on':''); it.textContent=w; it.onclick=()=>{ fieldSet(h,w); if(tw) treeTrim(k); closeDrop(); renderEdit(); renderShootInfo(); }; trkMark(it,k,w,it.onclick); ul.appendChild(it); });
   dd.appendChild(ul);
-  const ed=document.createElement('button'); ed.className='dditem edit'; ed.textContent='＋ 候補を登録・編集'; ed.onclick=()=>{ closeDrop(); openPicker(k,listTitle(bl.key,label),cur,w=>{ fieldSet(h,w); renderEdit(); renderShootInfo(); }); }; dd.appendChild(ed);
+  if(tw){ const tr=document.createElement('button'); tr.className='dditem edit'; tr.textContent='🌲 ツリーから選ぶ'; tr.onclick=()=>openTree(); dd.appendChild(tr); }
+  else { const ed=document.createElement('button'); ed.className='dditem edit'; ed.textContent='＋ 候補を登録・編集'; ed.onclick=()=>{ closeDrop(); openPicker(k,listTitle(bl.key,label),cur,w=>{ fieldSet(h,w); renderEdit(); renderShootInfo(); }); }; dd.appendChild(ed); }
   dd.hidden=false;
   const W=$('#edWrap').clientWidth, H=$('#edWrap').clientHeight, bx=btn.offsetLeft, by=btn.offsetTop, bh=btn.offsetHeight;
   const w=Math.min(260,W-16); dd.style.width=w+'px'; dd.style.left=clamp(bx+btn.offsetWidth-w,8,W-w-8)+'px';
@@ -2092,17 +2190,20 @@ function commitInline(){ if(!ED.inline) return; ED.inline=null; $('#edInline').i
 // 右側：選んだ項目の操作
 function autoKubunFromMain(v){
   const s=String(v||'').replace(/\s+/g,'');
-  if(/^(着工前|着手前|施工前)$/.test(s)){ board.state='着工前'; board.kubun='着手前及び完成写真'; }
-  else if(/^(完了|完成|施工後)$/.test(s)){ board.state='完成'; board.kubun='着手前及び完成写真'; }
-  else if(board.state){ board.state=''; if(board.kubun==='着手前及び完成写真') board.kubun='施工状況写真'; }
+  if(/^(着工前|着手前|施工前)$/.test(s)){ board.state='着工前'; board.kubun=kubunForState(); }
+  else if(/^(完了|完成|施工後)$/.test(s)){ board.state='完成'; board.kubun=kubunForState(); }
+  else if(board.state){ board.state=''; if(kubunIsPre(board.kubun)) board.kubun=kubunFit('施工状況写真'); }
 }
 function renderEdBar(){
   edTrack();
   const s=$('#edKubun'); s.innerHTML=KUBUN.map(k=>`<option${board.kubun===k?' selected':''}>${k}</option>`).join('');
+  $('#edKubun').hidden=$('#edKubunL').hidden=!!TREE; const tb=$('#edTree'); tb.hidden=!TREE; // ツリーがある工事は、区分の代わりにツリーのボタン
+  if(TREE){ const c=boardCls(), w=c?c.w.filter(Boolean):[]; tb.textContent='🌲 '+(c?[c.k.replace(/写真$/,''),...(w.length>2?['…',w[2]]:w)].join('＞'):'ツリーから選ぶ')+(c&&!c.ok?'（ツリーにない）':''); tb.classList.toggle('warn',!c||!c.ok); }
   $('#edState').textContent= board.state ? (board.state==='着工前'?'対比：着工前':'対比：完成') : '';
   // 絵・表のボタンは「付いている（表示中）」ときに緑
   ['sketch','table'].forEach(t=>{ const x=board.blocks.find(b=>b.t===t); $(t==='sketch'?'#edAddSketch':'#edAddTable').classList.toggle('on',!!x&&!x.hide); });
 }
+$('#edTree').onclick=()=>openTree();
 $('#edKubun').onchange=e=>{ board.kubun=e.target.value; if(board.kubun!=='着手前及び完成写真') board.state=''; saveBoard(); renderEdBar(); };
 function renderEdSide(){
   renderEdBar();
@@ -2205,7 +2306,7 @@ $('#edDel').onclick=async()=>{
   board.blocks.splice(ED.sel,1); ED.sel=-1; ED.cell=null; markCustom(); saveBoard(); renderEdit();
 };
 $('#edKey').onchange=e=>{ const sel=board.blocks[ED.sel]; const old=sel.key; sel.key=e.target.value; const n=FIELD_LABEL[sel.key]; if(n&&(!sel.label||sel.label==='項目'||sel.label===FIELD_LABEL[old])) sel.label=n; saveBoard(); renderEdit(); };
-$('#edPick').onclick=()=>{ const h=ED.cell; if(!h) return; const k=pickKeyFor(h); if(!k) return; const sel=board.blocks[h.bi];
+$('#edPick').onclick=()=>{ const h=ED.cell; if(!h) return; const k=pickKeyFor(h); if(!k) return; if(treeWords(k).length){ openTree(); return; } const sel=board.blocks[h.bi];
   const title=h.k==='main'?'説明文':h.k==='tachi'?'立会者':h.k==='cell'?(sel.head[0]||'項目'):(sel.label||'項目');
   openPicker(k,title,fieldGet(h),w=>{ fieldSet(h,w); ED.inline=null; $('#edInline').innerHTML=''; renderEdit(); renderShootInfo(); }); };
 $('#edType').onclick=()=>{ const h=ED.cell; if(!h) return; const bl=board.blocks[h.bi]; if(h.k==='sketch'){ openSketch(bl); return; } if(h.k==='value'&&bl.key==='date'){ toast('撮影日は撮影した日が自動で入ります'); return; } if(h.k==='cell'&&bl.diff&&h.c===3){ toast('「差」は自動で計算されます'); return; } startInline(h); };
@@ -2242,11 +2343,11 @@ function fillDatalists(){
 }
 
 /* ===================== 写真一覧 ===================== */
-let listFilter='すべて', listSel=null; // listSel：選んで削除するときに選んだ写真（選んでいないときは null）
+let listFilter='すべて', listSel=null, listMode=''; // listSel：書き出す・削除するために選んだ写真（選んでいないときは null）、listMode：exp＝書き出し／del＝削除
 function sortKey(p){ return [KUBUN.indexOf(p.kubun), p.koushu, p.shubetsu, p.saibetsu, p.ts]; }
 function cmpPhotos(a,b){ const A=sortKey(a),B=sortKey(b); for(let i=0;i<A.length;i++){ if(A[i]<B[i]) return -1; if(A[i]>B[i]) return 1; } return 0; }
 function renderList(){
-  const fl=$('#filters'); const kinds=['すべて',...KUBUN.filter(k=>photos.some(p=>p.kubun===k))];
+  const fl=$('#filters'); const kinds=['すべて',...new Set([...KUBUN,...photos.map(p=>p.kubun)])].filter(k=>k==='すべて'||photos.some(p=>p.kubun===k));
   if(!kinds.includes(listFilter)) listFilter='すべて';
   fl.innerHTML=kinds.map(k=>`<button class="${k===listFilter?'on':''}">${k.replace('写真','')}${k==='すべて'?`（${photos.length}）`:`（${photos.filter(p=>p.kubun===k).length}）`}</button>`).join('');
   fl.hidden=kinds.length<3||!!listSel;
@@ -2262,27 +2363,32 @@ function renderList(){
     const [kb,rest]=k.split('｜');
     body.insertAdjacentHTML('beforeend',`<div class="grp">${esc(rest)} <small>${esc(kb)}・${arr.length}枚</small></div>`);
     const g=document.createElement('div'); g.className='grid';
-    arr.forEach(p=>{ const b=document.createElement('button'); b.className='th'; b.innerHTML=`<img loading="lazy" src="${objUrl(p,'thumb')}" alt=""><span>${esc(p.sokuten||'')} ${esc(p.state||'')}</span>${p.rep?'<i>代表</i>':''}`; if(listSel) b.classList.toggle('sel',listSel.has(p.id));
+    arr.forEach(p=>{ const b=document.createElement('button'); b.className='th'; b.innerHTML=`<img loading="lazy" src="${objUrl(p,'thumb')}" alt=""><span>${esc(p.sokuten||'')} ${esc(p.state||'')}</span>${listMode==='exp'&&p.exported?'<b>書き出し済</b>':p.rep?'<i>代表</i>':''}`; if(listSel) b.classList.toggle('sel',listSel.has(p.id));
       b.onclick=()=>{ if(!listSel){ openDetail(p); return; } listSel.has(p.id)?listSel.delete(p.id):listSel.add(p.id); b.classList.toggle('sel',listSel.has(p.id)); listBar(list); }; g.appendChild(b); });
     body.appendChild(g);
   });
 }
-function listBar(list){ // 選んで削除のボタンの表示
-  const on=!!listSel; if(on) [...listSel].forEach(id=>{ if(!list.some(p=>p.id===id)) listSel.delete(id); }); // 見えていない写真は選ばない
-  document.body.classList.toggle('picking',on); $('#listBody').classList.toggle('sel',on);
-  $('#lsPick').hidden=on||!list.length; $('#lsAll').hidden=!on;
+function listBar(list){ // 書き出し・削除のボタンの表示
+  const on=!!listSel, ex=listMode==='exp', nw=list.filter(p=>!p.exported).length; if(on) [...listSel].forEach(id=>{ if(!list.some(p=>p.id===id)) listSel.delete(id); }); // 見えていない写真は選ばない
+  document.body.classList.toggle('picking',on); $('#listBody').classList.toggle('sel',on); $('#listBody').classList.toggle('exp',on&&ex);
+  $('#lsPick').hidden=$('#lsExp').hidden=on||!list.length; $('#lsAll').hidden=!on; $('#lsDel').hidden=ex; $('#lsGo').hidden=!ex;
+  $('#lsExp').textContent=nw?`📤 書き出す（${nw}）`:'📤 書き出す';
   if(!on) return;
   const all=list.length&&listSel.size===list.length; $('#lsAll').textContent=all?'選択をはずす':'すべて選ぶ';
   $('#lsAll').onclick=()=>{ listSel=new Set(all?[]:list.map(p=>p.id)); renderList(); };
+  $('#lsGo').disabled=!listSel.size; $('#lsGo').textContent=listSel.size?`📤 ${listSel.size}枚を書き出す`:'写真を選んでください';
   $('#lsDel').disabled=!listSel.size; $('#lsDel').textContent=listSel.size?`🗑 ${listSel.size}枚を削除`:'写真を選んでください';
 }
-$('#lsPick').onclick=()=>{ listSel=new Set(); renderList(); };
-$('#lsCancel').onclick=()=>{ listSel=null; renderList(); };
+const listEnd=()=>{ listSel=null; listMode=''; renderList(); };
+$('#lsPick').onclick=()=>{ listMode='del'; listSel=new Set(); renderList(); };
+$('#lsExp').onclick=()=>{ listMode='exp'; listSel=new Set(photos.filter(p=>!p.exported).map(p=>p.id)); renderList(); }; // はじめは「まだ書き出していない写真」を選んでおく
+$('#lsCancel').onclick=listEnd;
+$('#lsGo').onclick=()=>exportPhotos(photos.filter(p=>listSel&&listSel.has(p.id)).sort(cmpPhotos));
 $('#lsDel').onclick=async()=>{
   const del=photos.filter(p=>listSel&&listSel.has(p.id)); if(!del.length) return; const nx=del.filter(p=>!p.exported).length;
   if(!await askConfirm(`選んだ写真 ${del.length}枚 を削除しますか？（元に戻せません）${nx?` このうち ${nx}枚 は、まだ書き出していません。`:''}`,`${del.length}枚を削除する`)) return;
   let n=0; try{ for(const p of del){ await DB.del(p.id); photos=photos.filter(x=>x.id!==p.id); trkDrop(p.id); ['blob','thumb'].forEach(k=>{ const u=urlCache.get(p.id+k); if(u){ URL.revokeObjectURL(u); urlCache.delete(p.id+k); } }); n++; } }catch(e){ console.error(e); }
-  trkSave(); listSel=null; renderList(); setLastThumb(); toast(n===del.length?`${n}枚を削除しました`:`${n}枚を削除しました（${del.length-n}枚は削除できませんでした）`,2200);
+  trkSave(); listEnd(); setLastThumb(); toast(n===del.length?`${n}枚を削除しました`:`${n}枚を削除しました（${del.length-n}枚は削除できませんでした）`,2200);
 };
 let curDetail=null;
 function openDetail(p){
@@ -2329,7 +2435,7 @@ async function finishPhotoEdit(){
   board=ED.saved; ED.saved=null; ED.photo=null; PROJ_OVR=null; DATE_OVR=null;
   renderShootInfo(); renderList(); setLastThumb(); openDetail(p);
 }
-$('#dtReuse').onclick=()=>{ const p=curDetail; Object.assign(board.values,{koushu:p.koushu,shubetsu:p.shubetsu,saibetsu:p.saibetsu,sokuten:p.sokuten}); board.state=p.state||''; board.kubun=p.kubun||board.kubun; saveBoard(); closeModal('mDetail'); show('shoot'); toast('この写真の工種・測点を黒板にセットしました'); };
+$('#dtReuse').onclick=()=>{ const p=curDetail; Object.assign(board.values,{koushu:p.koushu,shubetsu:p.shubetsu,saibetsu:p.saibetsu,sokuten:p.sokuten}); board.state=p.state||''; board.kubun=kubunFit(p.kubun||board.kubun); saveBoard(); closeModal('mDetail'); show('shoot'); toast('この写真の工種・測点を黒板にセットしました'); };
 $('#dtSave').onclick=async()=>{ const p=curDetail; const b=await photoBytes(p), n=`${dotDate(new Date(p.ts))}.jpg`; if(await shareFiles([new File([b],n,{type:'image/jpeg'})],'写真')===null) download(new Blob([b],{type:'image/jpeg'}),n); };
 
 /* ===================== 対比 ===================== */
@@ -2356,7 +2462,7 @@ function renderCmp(){
     </div><div class="btns" style="margin-top:8px"></div>`;
     const bt=c.querySelector('.btns');
     if(o.before&&o.after){ const b=document.createElement('button'); b.className='btn pri'; b.textContent='大きく比べる'; b.onclick=()=>openCmp(o); bt.appendChild(b); }
-    if(o.before&&!o.after){ const b=document.createElement('button'); b.className='btn pri'; b.textContent='📷 この場所の完成を撮る'; b.onclick=()=>{ board.state='完成'; board.kubun='着手前及び完成写真'; const mb=board.blocks.find(x=>x.t==='main'); if(mb&&/着工前|着手前/.test(mb.text||'')) mb.text='完 了'; Object.assign(board.values,{koushu:o.koushu,shubetsu:o.shubetsu,sokuten:o.sokuten}); prefs.guide=true; savePrefs(); saveBoard(); show('shoot'); toast('着工前の写真を重ねて表示します。同じ位置に合わせて撮影してください',3000); }; bt.appendChild(b); }
+    if(o.before&&!o.after){ const b=document.createElement('button'); b.className='btn pri'; b.textContent='📷 この場所の完成を撮る'; b.onclick=()=>{ board.state='完成'; board.kubun=kubunForState(); const mb=board.blocks.find(x=>x.t==='main'); if(mb&&/着工前|着手前/.test(mb.text||'')) mb.text='完 了'; Object.assign(board.values,{koushu:o.koushu,shubetsu:o.shubetsu,sokuten:o.sokuten}); prefs.guide=true; savePrefs(); saveBoard(); show('shoot'); toast('着工前の写真を重ねて表示します。同じ位置に合わせて撮影してください',3000); }; bt.appendChild(b); }
     body.appendChild(c);
   });
 }
@@ -2425,8 +2531,9 @@ function makeExif(m,d){
 // 項目名はSiteBoxの写真と写管屋の読み取り項目に合わせる（「Contructor」の綴りもそのまま。撮影箇所は ShootingSpot）
 function makeXmp(m){
   const P=PROJ_OVR||proj();
-  const f=[['ConstructionName',P.name],['Contructor',P.sekou],['LargeClassification',m.daibunrui||'工事'],['PhotoClassification',m.kubun],
-    ['ConstructionType',m.koushu],['MiddleClassification',m.shubetsu],['SmallClassification',m.saibetsu],['Title',m.title],['ShootingSpot',m.sokuten]]
+  const c=treeCls(m)||{d:m.daibunrui||'工事',k:m.kubun,w:[m.koushu,m.shubetsu,m.saibetsu]}; // 写管屋のツリーがあれば、そのフォルダー名で書く
+  const f=[['ConstructionName',P.name],['Contructor',P.sekou],['LargeClassification',c.d],['PhotoClassification',c.k],
+    ['ConstructionType',c.w[0]],['MiddleClassification',c.w[1]],['SmallClassification',c.w[2]],['Title',m.title],['ShootingSpot',m.sokuten]]
     .filter(([,v])=>String(v||'').trim()).map(([k,v])=>`<photo:${k}>${x(String(v).trim())}</photo:${k}>`).join(' ');
   const s=`http://ns.adobe.com/xap/1.0/\0<?xpacket begin="﻿" id="W5M0MpCehiHzreSzNTczkc9d"?> <x:xmpmeta xmlns:x="adobe:ns:meta/"> <rdf:RDF xmlns:rdf="http://www.w3.org/1999/02/22-rdf-syntax-ns#"> <rdf:Description rdf:about="" xmlns:photo="http://dcpadv.org/schema/3.0/photoinfo" xmlns:measurement="http://dcpadv.org/schema/3.0/measurement" xmlns:item="http://dcpadv.org/schema/3.0/measurementitem"> ${f} </rdf:Description> </rdf:RDF> </x:xmpmeta> <?xpacket end="w"?>`;
   const body=new TextEncoder().encode(s), len=body.length+2;
@@ -2497,27 +2604,8 @@ function askConfirm(msg,okLabel){
 }
 
 /* ===================== 書き出し ===================== */
-// 書き出す写真は自由に選べる（はじめは「まだ書き出していない写真」を全部選んだ状態）
-let expSel=new Set();
-function exportTargets(){ return photos.filter(p=>expSel.has(p.id)).sort(cmpPhotos); }
-function initExpSel(){ expSel=new Set(photos.filter(p=>!p.exported).map(p=>p.id)); }
-function renderExp(){
-  const all=photos.length, nw=photos.filter(p=>!p.exported).length;
-  $('#expStat').innerHTML=`この工事の写真：<b>${all}枚</b>（まだ書き出していない写真：<b>${nw}枚</b>）`;
-  const shown=photos.filter(p=>$('#expAll').checked||!p.exported||expSel.has(p.id)).sort((a,b)=>b.ts-a.ts);
-  const g=$('#expGrid'); g.innerHTML=shown.length?'':'<p class="muted" style="grid-column:1/-1">まだ書き出していない写真はありません。書き出し済みの写真から選ぶときは、上の「書き出し済みの写真も表示」をオンにしてください。</p>';
-  shown.forEach(p=>{ const b=document.createElement('button'); b.className='th'+(expSel.has(p.id)?' sel':'');
-    b.innerHTML=`<img loading="lazy" src="${objUrl(p,'thumb')}" alt=""><span>${esc(p.sokuten||'')} ${esc(p.state||'')}</span>${p.exported?'<b>書き出し済</b>':''}`;
-    b.onclick=()=>{ expSel.has(p.id)?expSel.delete(p.id):expSel.add(p.id); b.classList.toggle('sel',expSel.has(p.id)); expCount(); };
-    g.appendChild(b); });
-  expCount();
-}
-function expCount(){ const n=photos.filter(p=>expSel.has(p.id)).length; $('#expXml').textContent=n?`📦 書き出す（${n}枚）`:'📦 書き出す'; $('#expXml').disabled=!n; }
-$('#expAll').onchange=()=>renderExp();
-$('#expSelAll').onclick=()=>{ photos.filter(p=>$('#expAll').checked||!p.exported).forEach(p=>expSel.add(p.id)); renderExp(); };
-$('#expSelNone').onclick=()=>{ expSel.clear(); renderExp(); };
 function x(s){ return esc(s).replace(/&#39;/g,'&apos;'); }
-async function markExported(list){ for(const p of list){ p.exported=true; await DB.put(p); } initExpSel(); renderExp(); }
+async function markExported(list){ for(const p of list){ p.exported=true; await DB.put(p); } listEnd(); }
 // 写真を共有の画面で保存する（iPhone：「"ファイル"に保存」で保存先を選ぶ）。ZIPにはしない。
 // title を付けると iPhone が余計なテキストファイルを作るので付けない。戻り値：true＝保存した、false＝やめた、null＝共有できない端末
 async function shareFiles(files,label){
@@ -2530,8 +2618,11 @@ async function shareFiles(files,label){
     return false;
   }
 }
-$('#expXml').onclick=async()=>{
-  const list=exportTargets(); if(!list.length){ toast('書き出す写真を選んでください',2000); return; }
+// 「写真」の画面で選んだ写真を書き出す
+let exporting=false;
+async function exportPhotos(list){ if(exporting) return; exporting=true; try{ await exportRun(list); } finally{ exporting=false; } }
+async function exportRun(list){
+  if(!list.length){ toast('書き出す写真を選んでください',2000); return; }
   // 書き出した日の名前のフォルダー（例：2026.10.27）に、写真だけを直接入れる。
   // 写真の名前は撮影日（同じ日の2枚目からは 2026.10.27_2.jpg …）。分類情報は写真そのものに入っている
   const folder=dotDate(new Date()), used=new Set();
@@ -2558,11 +2649,12 @@ $('#expXml').onclick=async()=>{
   if(ok===null) ok=await download(zip,zn); // 共有できない端末はふつうにダウンロード
   if(!ok){ toast('保存をやめました'); return; }
   await markExported(list); toast(`${list.length}枚を書き出しました`);
-};
+}
 
 /* ===================== 設定 ===================== */
 function renderSet(){
   const sel=$('#pjSel'); sel.innerHTML=projects.map(p=>`<option value="${p.id}" ${p.id===curPj?'selected':''}>${esc(p.name||'（名称未設定）')}</option>`).join('');
+  $('#treeInfo').textContent=TREE?`読み込み済み：分類${treeCount(TREE.t)}個${TREE.name&&tN(TREE.name)!==tN(proj().name)?`（${TREE.name}）`:''}${TREE.at?'・'+TREE.at+' に書き出したもの':''}`:'写管屋で作った分類を読み込むと、黒板編集でツリーから選べます（この工事だけの設定）。'; $('#treeOff').hidden=!TREE;
   const p=proj(); $('#pjN').value=p.name; $('#pjS').value=p.sekou; $('#pjH').value=p.hacchu||'';
   $$('#qSeg button').forEach(b=>b.classList.toggle('on',b.dataset.q===prefs.quality));
   $('#optGuideOp').value=prefs.guideOp; $('#optTrack').checked=trkOn();
@@ -2573,6 +2665,9 @@ $('#pjAdd').onclick=async()=>{ const p={id:uid(),name:'',sekou:proj().sekou||DEF
 ['pjN','pjS','pjH'].forEach(id=>$('#'+id).addEventListener('input',()=>{ const p=projects.find(p=>p.id===curPj); if(!p) return; p.name=$('#pjN').value; p.sekou=$('#pjS').value; p.hacchu=$('#pjH').value; saveProjects(); renderHeader(); }));
 
 $$('#qSeg button').forEach(b=>b.onclick=()=>{ prefs.quality=b.dataset.q; savePrefs(); renderSet(); releaseCam(); }); // 次に撮影画面へ戻ったとき、新しい画質に合った解像度でカメラを起動する
+$('#treeLoad').onclick=()=>$('#treeFile').click();
+$('#treeFile').addEventListener('change',e=>{ const f=e.target.files[0]; e.target.value=''; if(f) treeImport(f); });
+$('#treeOff').onclick=async()=>{ if(!await askConfirm('この工事のツリーをはずしますか？（写真や黒板はそのまま残ります）','はずす')) return; TREE=null; LS.set('tree_'+curPj,null); if(!KUBUN.includes(board.kubun)) board.kubun='その他'; saveBoard(); renderSet(); toast('ツリーをはずしました'); };
 $('#optGuideOp').oninput=e=>{ prefs.guideOp=+e.target.value; savePrefs(); };
 $('#delExported').onclick=async()=>{ const ex=photos.filter(p=>p.exported); if(!ex.length){ toast('書き出し済みの写真はありません'); return; } if(!await askConfirm(`書き出し済みの写真 ${ex.length}枚 を端末から削除しますか？（書き出したZIPは残ります）`)) return; for(const p of ex) await DB.del(p.id); photos=photos.filter(p=>!p.exported); renderSet(); setLastThumb(); toast('削除しました'); };
 
@@ -2622,7 +2717,7 @@ function trkSetBoard(o,state){
   const v=board.values; if(o.k!==undefined&&trkN(o.k)!==trkN(v.koushu)) v.koushu=wordsOf('koushu').find(w=>trkN(w)===trkN(o.k))||o.k;
   v.shubetsu=wordsOf('shubetsu').find(w=>trkN(w)===trkN(o.s))||o.s; v.sokuten=o.p;
   const mb=board.blocks.find(x=>x.t==='main'); if(mb) mb.text=state==='着工前'?'着工前':trkAfterWord();
-  board.state=state; board.kubun='着手前及び完成写真'; if(state==='完成'){ prefs.guide=true; savePrefs(); }
+  board.state=state; board.kubun=kubunForState(); if(state==='完成'){ prefs.guide=true; savePrefs(); }
   guidePick=null; saveBoard();
 }
 const trkCloseAll=()=>['mTrack','mTrkWarn','mTrkAdd'].forEach(closeModal);
@@ -2707,7 +2802,7 @@ function trkList(){
   let rows;
   if(trkOnlyLeft) rows=wait.map(x=>x.it);
   else {
-    const k=board.values.koushu||(wordsOf('koushu').length===1?wordsOf('koushu')[0]:''), names=wordsOf(trkTab?'sokuten@'+trkTab.trim():'sokuten');
+    const k=board.values.koushu||(dropWords('koushu').length===1?dropWords('koushu')[0]:''), names=wordsOf(trkTab?'sokuten@'+trkTab.trim():'sokuten');
     rows=names.map(p=>({k,s:trkTab,p})); const have=new Set(rows.map(r=>trkKey(r.k,r.s,r.p)));
     Object.entries(trk.items).forEach(([key,i])=>{ if(trkN(i.s)===trkN(trkTab)&&!have.has(key)) rows.push(i); });
     const dn=rows.filter(r=>trkAt(r.k,r.s,r.p).st==='done').length; $('#tkSum').textContent=rows.length?`${rows.length}か所のうち ${dn}か所が撮影済み`:'';
@@ -2759,14 +2854,14 @@ let curView='shoot';
 window.addEventListener('popstate',()=>{ const m=document.querySelector('.modal.on'); if(m&&m.id!=='mEdit'){ m.classList.remove('on'); window.history.pushState({kp:1},''); return; } if($('#mEdit').classList.contains('on')){ closeEditMode(); return; } if(curView!=='shoot') show('shoot',true); });
 function show(v,fromBack){
   if(v!=='shoot'&&curView==='shoot'&&!fromBack) window.history.pushState({kp:1},'');
-  curView=v; if(listSel){ listSel=null; document.body.classList.remove('picking'); }
+  curView=v; if(listSel){ listSel=null; listMode=''; document.body.classList.remove('picking'); }
   $$('.view').forEach(s=>s.classList.toggle('on',s.id==='v-'+v));
   $$('#menuList button').forEach(b=>b.classList.toggle('on',b.dataset.v===v));
   document.body.classList.toggle('shooting',v==='shoot');
   applyRotation();
   if(v==='shoot'){ const hc=LS.get('hintCount',0); if(hc<2){ LS.set('hintCount',hc+1); hintUntil=Date.now()+5000; setTimeout(()=>drawOverlay(),5100); } startCam(); fitCam(); renderShootInfo(); try{ screen.orientation?.lock?.('landscape').catch(()=>{}); }catch(e){} } else stopCam();
   if(v==='shoot') trkMoved();
-  if(v==='list') renderList(); if(v==='cmp') renderCmp(); if(v==='exp'){ initExpSel(); renderExp(); } if(v==='set') renderSet();
+  if(v==='list') renderList(); if(v==='cmp') renderCmp(); if(v==='set') renderSet();
 }
 function openMenu(){ openModal('mMenu'); }
 $$('#menuList button').forEach(b=>b.onclick=()=>{ closeModal('mMenu'); if(b.dataset.v==='help') openModal('mHelp'); else show(b.dataset.v); });
